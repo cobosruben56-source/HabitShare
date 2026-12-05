@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Console demo",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build console",
+      "program": "${workspaceFolder}/bin/Debug/net11.0/ConsoleApp.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Desktop app",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build desktop",
+      "program": "${workspaceFolder}/HabitShare.Desktop/bin/Debug/net11.0/HabitShare.Desktop.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ConsoleApp.csproj" />
+  <Project Path="HabitShare.Android/HabitShare.Android.csproj" />
+  <Project Path="HabitShare.Core/HabitShare.Core.csproj" />
+  <Project Path="HabitShare.Desktop/HabitShare.Desktop.csproj" />
+  <Project Path="HabitShare.UI/HabitShare.UI.csproj" />
+</Solution>

@@ -1,0 +1,860 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+             xmlns:vm="using:HabitShare.UI.ViewModels"
+             x:Class="HabitShare.UI.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+  <Grid>
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#0B1224" />
+        <GradientStop Offset="1" Color="#111827" />
+      </LinearGradientBrush>
+    </Grid.Background>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="20,30,20,110" Spacing="18">
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="HabitShare"
+                     FontSize="34"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC" />
+          <TextBlock Text="Build a routine. Celebrate the progress."
+                     FontSize="14"
+                     Foreground="#94A3B8" />
+          <TextBlock Text="{Binding TodayLabel}"
+                     FontSize="13"
+                     Foreground="#FBBF24"
+                     Margin="0,6,0,0" />
+          <TextBlock Text="{Binding Quote}"
+                     FontSize="12"
+                     FontStyle="Italic"
+                     Foreground="#64748B"
+                     TextWrapping="Wrap"
+                     Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Border Background="#1E293B" CornerRadius="20" Padding="14,12">
+          <Grid ColumnDefinitions="*,*,*,*" TextBlock.TextAlignment="Center">
+            <StackPanel Grid.Column="0" Spacing="2">
+              <TextBlock Text="{Binding DueToday}" FontSize="21" FontWeight="Bold" Foreground="#FBBF24" />
+              <TextBlock Text="due" FontSize="11" Foreground="#94A3B8" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Text="{Binding CheckedInToday}" FontSize="21" FontWeight="Bold" Foreground="#34D399" />
+              <TextBlock Text="done" FontSize="11" Foreground="#94A3B8" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2">
+              <TextBlock Text="{Binding BestStreak}" FontSize="21" FontWeight="Bold" Foreground="#F8FAFC" />
+              <TextBlock Text="best streak" FontSize="11" Foreground="#94A3B8" />
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="2">
+              <TextBlock Text="{Binding TotalCheckIns}" FontSize="21" FontWeight="Bold" Foreground="#F8FAFC" />
+              <TextBlock Text="check-ins" FontSize="11" Foreground="#94A3B8" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TextBlock Text="{Binding WeeklyLabel}"
+                   FontSize="12"
+                   Foreground="#94A3B8"
+                   HorizontalAlignment="Center" />
+
+        <Border IsVisible="{Binding HasStatus}"
+                Background="#14351F"
+                BorderBrush="#166534"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,10">
+          <TextBlock Text="{Binding StatusMessage}"
+                     FontSize="13"
+                     Foreground="#A7F3D0"
+                     TextWrapping="Wrap" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Your habits"
+                     FontSize="18"
+                     FontWeight="SemiBold"
+                     Foreground="#F8FAFC"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1"
+                  Content="{Binding ArchivedButtonLabel}"
+                  Command="{Binding OpenArchiveListCommand}"
+                  IsVisible="{Binding HasArchived}"
+                  Background="#334155"
+                  Foreground="#CBD5E1"
+                  FontSize="12"
+                  CornerRadius="10"
+                  BorderThickness="0"
+                  Padding="12,6" />
+        </Grid>
+
+        <TextBlock Text="No habits yet. Tap + New habit to start your journey."
+                   IsVisible="{Binding HasNoHabits}"
+                   Foreground="#94A3B8"
+                   FontSize="14"
+                   TextWrapping="Wrap" />
+
+        <ItemsControl ItemsSource="{Binding Habits}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HabitItemViewModel">
+              <Border Background="#1E293B" CornerRadius="18" Padding="16">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="{Binding Name}"
+                                 FontSize="17"
+                                 FontWeight="SemiBold"
+                                 Foreground="#F8FAFC"
+                                 TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding StatusLabel}"
+                                 FontSize="11"
+                                 Foreground="{Binding StatusColor}" />
+                    </StackPanel>
+                    <Border Grid.Column="1"
+                            Background="#334155"
+                            CornerRadius="12"
+                            Padding="10,5"
+                            VerticalAlignment="Top">
+                      <TextBlock Text="{Binding StreakLabel}" FontSize="12" Foreground="#FBBF24" />
+                    </Border>
+                  </Grid>
+
+                  <TextBlock Text="{Binding Reason}"
+                             IsVisible="{Binding Reason, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                             FontSize="13"
+                             Foreground="#94A3B8"
+                             TextWrapping="Wrap" />
+
+                  <TextBlock Text="{Binding MetaLabel}"
+                             FontSize="11"
+                             Foreground="#64748B"
+                             TextWrapping="Wrap" />
+
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Button Grid.Column="0"
+                            Content="{Binding CheckInLabel}"
+                            Command="{Binding ToggleTodayCommand}"
+                            Background="{Binding CheckInBackground}"
+                            Foreground="{Binding CheckInForeground}"
+                            FontWeight="SemiBold"
+                            FontSize="14"
+                            CornerRadius="12"
+                            BorderThickness="0"
+                            Padding="16,10"
+                            Margin="0,0,8,0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Content="Details"
+                            Command="{Binding OpenDetailsCommand}"
+                            Background="#334155"
+                            Foreground="#E2E8F0"
+                            FontSize="13"
+                            CornerRadius="12"
+                            BorderThickness="0"
+                            Padding="14,10"
+                            HorizontalContentAlignment="Center" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border VerticalAlignment="Bottom"
+            Background="#EE111827"
+            Padding="20,14"
+            BorderBrush="#334155"
+            BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <Button Grid.Column="0"
+                Content="Share progress"
+                Command="{Binding OpenShareCardCommand}"
+                Background="#334155"
+                Foreground="#F8FAFC"
+                FontSize="14"
+                FontWeight="SemiBold"
+                CornerRadius="14"
+                BorderThickness="0"
+                Padding="18,12"
+                Margin="0,0,12,0"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" />
+        <Button Grid.Column="1"
+                Content="+ New habit"
+                Command="{Binding OpenAddHabitCommand}"
+                Background="#FBBF24"
+                Foreground="#1F2937"
+                FontSize="14"
+                FontWeight="Bold"
+                CornerRadius="14"
+                BorderThickness="0"
+                Padding="18,12"
+                HorizontalContentAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- Add / edit habit sheet -->
+    <Border IsVisible="{Binding IsFormOpen}"
+            Background="#D9000206"
+            Padding="20">
+      <Border Background="#1E293B"
+              CornerRadius="24"
+              Padding="22"
+              MaxWidth="460"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Center">
+        <ScrollViewer MaxHeight="640" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="14">
+            <TextBlock Text="{Binding FormTitle}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+            <TextBlock Text="{Binding FormSubtitle}" FontSize="13" Foreground="#94A3B8" />
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Habit name" FontSize="12" Foreground="#CBD5E1" />
+              <TextBox Text="{Binding NewHabitName}"
+                       PlaceholderText="e.g. Read 10 pages"
+                       MaxLength="80"
+                       Background="#0F172A"
+                       Foreground="#F8FAFC"
+                       BorderBrush="#475569"
+                       CornerRadius="12"
+                       Padding="12,10" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Why it matters" FontSize="12" Foreground="#CBD5E1" />
+              <TextBox Text="{Binding NewHabitReason}"
+                       PlaceholderText="e.g. I want to keep learning"
+                       MaxLength="160"
+                       Background="#0F172A"
+                       Foreground="#F8FAFC"
+                       BorderBrush="#475569"
+                       CornerRadius="12"
+                       Padding="12,10" />
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Repeat" FontSize="12" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding FormScheduleSummary}"
+                           FontSize="12"
+                           Foreground="#FBBF24"
+                           VerticalAlignment="Center" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding WeekdayOptions}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WeekdayOption">
+                    <Button Content="{Binding Label}"
+                            Command="{Binding ToggleCommand}"
+                            ToolTip.Tip="{Binding FullName}"
+                            Background="{Binding Fill}"
+                            Foreground="{Binding TextColor}"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            CornerRadius="10"
+                            BorderThickness="0"
+                            Width="40"
+                            Height="38"
+                            Padding="0"
+                            HorizontalContentAlignment="Center" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Every day"
+                        Command="{Binding EveryDayPresetCommand}"
+                        Background="#0F172A"
+                        Foreground="#CBD5E1"
+                        FontSize="11"
+                        CornerRadius="9"
+                        BorderThickness="0"
+                        Padding="10,6" />
+                <Button Content="Weekdays"
+                        Command="{Binding WeekdaysPresetCommand}"
+                        Background="#0F172A"
+                        Foreground="#CBD5E1"
+                        FontSize="11"
+                        CornerRadius="9"
+                        BorderThickness="0"
+                        Padding="10,6" />
+                <Button Content="Weekends"
+                        Command="{Binding WeekendsPresetCommand}"
+                        Background="#0F172A"
+                        Foreground="#CBD5E1"
+                        FontSize="11"
+                        CornerRadius="9"
+                        BorderThickness="0"
+                        Padding="10,6" />
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Reminders (up to 3, fires on Android)" FontSize="12" Foreground="#CBD5E1" />
+              <Grid ColumnDefinitions="24,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0"
+                           Grid.Column="0"
+                           Text="1"
+                           FontSize="12"
+                           Foreground="#94A3B8"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Row="0"
+                          Grid.Column="1"
+                          ItemsSource="{Binding ReminderOptions}"
+                          SelectedItem="{Binding SelectedReminder1}"
+                          HorizontalAlignment="Stretch"
+                          Background="#0F172A"
+                          Foreground="#F8FAFC"
+                          BorderBrush="#475569"
+                          CornerRadius="12"
+                          Padding="12,8">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReminderOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Grid.Row="1"
+                           Grid.Column="0"
+                           Text="2"
+                           FontSize="12"
+                           Foreground="#94A3B8"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Row="1"
+                          Grid.Column="1"
+                          ItemsSource="{Binding ReminderOptions}"
+                          SelectedItem="{Binding SelectedReminder2}"
+                          HorizontalAlignment="Stretch"
+                          Background="#0F172A"
+                          Foreground="#F8FAFC"
+                          BorderBrush="#475569"
+                          CornerRadius="12"
+                          Padding="12,8">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReminderOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Grid.Row="2"
+                           Grid.Column="0"
+                           Text="3"
+                           FontSize="12"
+                           Foreground="#94A3B8"
+                           VerticalAlignment="Center" />
+                <ComboBox Grid.Row="2"
+                          Grid.Column="1"
+                          ItemsSource="{Binding ReminderOptions}"
+                          SelectedItem="{Binding SelectedReminder3}"
+                          HorizontalAlignment="Stretch"
+                          Background="#0F172A"
+                          Foreground="#F8FAFC"
+                          BorderBrush="#475569"
+                          CornerRadius="12"
+                          Padding="12,8">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReminderOption">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </StackPanel>
+
+            <TextBlock Text="{Binding FormMessage}"
+                       IsVisible="{Binding FormMessage, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                       FontSize="13"
+                       Foreground="#FCA5A5" />
+
+            <Grid ColumnDefinitions="*,*">
+              <Button Grid.Column="0"
+                      Content="Cancel"
+                      Command="{Binding CloseFormCommand}"
+                      Background="#334155"
+                      Foreground="#E2E8F0"
+                      CornerRadius="12"
+                      BorderThickness="0"
+                      Padding="14,10"
+                      Margin="0,0,6,0"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+              <Button Grid.Column="1"
+                      Content="Save habit"
+                      Command="{Binding SaveHabitCommand}"
+                      Background="#FBBF24"
+                      Foreground="#1F2937"
+                      FontWeight="Bold"
+                      CornerRadius="12"
+                      BorderThickness="0"
+                      Padding="14,10"
+                      Margin="6,0,0,0"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Border>
+
+    <!-- Share card sheet -->
+    <Border IsVisible="{Binding IsShareCardOpen}"
+            Background="#D9000206"
+            Padding="20">
+      <Border Background="#1E293B"
+              CornerRadius="24"
+              Padding="22"
+              MaxWidth="460"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Share your progress" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock Text="Choose the habits to include, then copy your card."
+                     FontSize="13"
+                     Foreground="#94A3B8"
+                     TextWrapping="Wrap" />
+
+          <ScrollViewer MaxHeight="150" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Habits}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HabitItemViewModel">
+                  <CheckBox IsChecked="{Binding IsSelectedForShare}"
+                            Content="{Binding Name}"
+                            Foreground="#E2E8F0"
+                            FontSize="14" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <TextBox Text="{Binding ShareCardText}"
+                   IsReadOnly="True"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   MinHeight="150"
+                   MaxHeight="260"
+                   Background="#0F172A"
+                   Foreground="#E2E8F0"
+                   BorderBrush="#475569"
+                   CornerRadius="12"
+                   Padding="12"
+                   FontSize="12" />
+
+          <TextBlock Text="{Binding ShareStatus}" FontSize="12" Foreground="#34D399" MinHeight="18" />
+
+          <Grid ColumnDefinitions="*,*">
+            <Button Grid.Column="0"
+                    Content="Close"
+                    Command="{Binding CloseShareCardCommand}"
+                    Background="#334155"
+                    Foreground="#E2E8F0"
+                    CornerRadius="12"
+                    BorderThickness="0"
+                    Padding="14,10"
+                    Margin="0,0,6,0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <Button Grid.Column="1"
+                    Content="Copy card"
+                    Click="OnCopyShareCard"
+                    Background="#FBBF24"
+                    Foreground="#1F2937"
+                    FontWeight="Bold"
+                    CornerRadius="12"
+                    BorderThickness="0"
+                    Padding="14,10"
+                    Margin="6,0,0,0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Habit detail sheet -->
+    <Border IsVisible="{Binding IsDetailOpen}"
+            Background="#D9000206"
+            Padding="20">
+      <Border Background="#1E293B"
+              CornerRadius="24"
+              Padding="22"
+              MaxWidth="460"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel Grid.Column="0" Spacing="2">
+              <TextBlock Text="{Binding SelectedHabit.Name}"
+                         FontSize="22"
+                         FontWeight="Bold"
+                         Foreground="#F8FAFC"
+                         TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedHabit.ScheduleLabel}"
+                         FontSize="12"
+                         Foreground="#FBBF24" />
+              <TextBlock Text="{Binding SelectedHabit.ReminderLine}"
+                         IsVisible="{Binding SelectedHabit.HasReminder}"
+                         FontSize="11"
+                         Foreground="#94A3B8" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="✕"
+                    Command="{Binding CloseDetailCommand}"
+                    Background="#334155"
+                    Foreground="#E2E8F0"
+                    FontSize="14"
+                    CornerRadius="10"
+                    BorderThickness="0"
+                    Width="36"
+                    Height="36"
+                    Padding="0"
+                    HorizontalContentAlignment="Center"
+                    VerticalAlignment="Top" />
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" MaxHeight="600" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="14">
+            <TextBlock Text="{Binding SelectedHabit.Reason}"
+                       IsVisible="{Binding SelectedHabit.Reason, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                       FontSize="13"
+                       Foreground="#94A3B8"
+                       TextWrapping="Wrap" />
+
+            <Border Background="#0F172A" CornerRadius="14" Padding="12">
+              <Grid ColumnDefinitions="*,*,*,*" TextBlock.TextAlignment="Center">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="{Binding SelectedHabit.Streak}" FontSize="19" FontWeight="Bold" Foreground="#FBBF24" />
+                  <TextBlock Text="streak" FontSize="10" Foreground="#94A3B8" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding SelectedHabit.BestStreak}" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC" />
+                  <TextBlock Text="best" FontSize="10" Foreground="#94A3B8" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock Text="{Binding SelectedHabit.TotalCheckIns}" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC" />
+                  <TextBlock Text="check-ins" FontSize="10" Foreground="#94A3B8" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Spacing="2">
+                  <TextBlock Text="{Binding SelectedHabit.CompletionRateLabel}" FontSize="19" FontWeight="Bold" Foreground="#34D399" />
+                  <TextBlock Text="30 days" FontSize="10" Foreground="#94A3B8" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="History" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0" />
+              <TextBlock Grid.Column="1" Text="Last 8 weeks · tap a day" FontSize="11" Foreground="#64748B" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding HeatmapWeeks}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="5" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HeatmapWeek">
+                  <Grid ColumnDefinitions="46,*">
+                    <TextBlock Text="{Binding Label}"
+                               FontSize="10"
+                               Foreground="#64748B"
+                               VerticalAlignment="Center" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" Spacing="5" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HeatmapDay">
+                          <Button Command="{Binding SelectCommand}"
+                                  ToolTip.Tip="{Binding Tooltip}"
+                                  Background="{Binding Fill}"
+                                  BorderBrush="{Binding BorderBrush}"
+                                  BorderThickness="{Binding BorderThickness}"
+                                  CornerRadius="7"
+                                  Width="30"
+                                  Height="30"
+                                  Padding="0"
+                                  HorizontalContentAlignment="Center">
+                            <TextBlock Text="{Binding DayNumber}"
+                                       FontSize="9"
+                                       Foreground="{Binding TextColor}" />
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Border Background="#34D399" Width="10" Height="10" CornerRadius="3" />
+                <TextBlock Text="done" FontSize="10" Foreground="#64748B" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Border Background="#7F1D1D" Width="10" Height="10" CornerRadius="3" />
+                <TextBlock Text="missed" FontSize="10" Foreground="#64748B" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <Border Background="#1F2937" Width="10" Height="10" CornerRadius="3" />
+                <TextBlock Text="rest day" FontSize="10" Foreground="#64748B" />
+              </StackPanel>
+            </StackPanel>
+
+            <Border Background="#0F172A" CornerRadius="14" Padding="14">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Text="{Binding SelectedDayLabel}" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <TextBlock Text="{Binding SelectedDayStatus}" FontSize="11" Foreground="#94A3B8" />
+                  </StackPanel>
+                  <Button Grid.Column="1"
+                          Content="{Binding SelectedDayActionLabel}"
+                          Command="{Binding ToggleSelectedDayCommand}"
+                          IsVisible="{Binding CanToggleSelectedDay}"
+                          Background="#334155"
+                          Foreground="#F8FAFC"
+                          FontSize="12"
+                          CornerRadius="10"
+                          BorderThickness="0"
+                          Padding="12,8" />
+                </Grid>
+
+                <TextBox Text="{Binding SelectedDayNote}"
+                         IsEnabled="{Binding CanToggleSelectedDay}"
+                         PlaceholderText="Add a note for this day..."
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="64"
+                         MaxHeight="120"
+                         Background="#111827"
+                         Foreground="#E2E8F0"
+                         BorderBrush="#475569"
+                         CornerRadius="10"
+                         Padding="10"
+                         FontSize="12" />
+
+                <Button Content="Save note"
+                        Command="{Binding SaveNoteCommand}"
+                        IsEnabled="{Binding CanToggleSelectedDay}"
+                        Background="#334155"
+                        Foreground="#F8FAFC"
+                        FontSize="12"
+                        CornerRadius="10"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" />
+
+                <TextBlock Text="{Binding DetailMessage}"
+                           IsVisible="{Binding DetailMessage, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                           FontSize="12"
+                           Foreground="#34D399" />
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*">
+              <Button Grid.Column="0"
+                      Content="Edit"
+                      Command="{Binding OpenEditHabitCommand}"
+                      Background="#334155"
+                      Foreground="#F8FAFC"
+                      FontSize="13"
+                      CornerRadius="12"
+                      BorderThickness="0"
+                      Padding="12,10"
+                      Margin="0,0,5,0"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+              <Button Grid.Column="1"
+                      Content="Archive"
+                      Command="{Binding ArchiveSelectedCommand}"
+                      Background="#334155"
+                      Foreground="#F8FAFC"
+                      FontSize="13"
+                      CornerRadius="12"
+                      BorderThickness="0"
+                      Padding="12,10"
+                      Margin="5,0,5,0"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+              <Button Grid.Column="2"
+                      Content="Delete"
+                      Command="{Binding RequestDeleteSelectedCommand}"
+                      Background="#7F1D1D"
+                      Foreground="#FECACA"
+                      FontSize="13"
+                      CornerRadius="12"
+                      BorderThickness="0"
+                      Padding="12,10"
+                      Margin="5,0,0,0"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+            </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Border>
+
+    <!-- Archived habits sheet -->
+    <Border IsVisible="{Binding IsArchiveListOpen}"
+            Background="#D9000206"
+            Padding="20">
+      <Border Background="#1E293B"
+              CornerRadius="24"
+              Padding="22"
+              MaxWidth="460"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Archived habits" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock Text="Restore a habit to bring it back, or delete it for good."
+                     FontSize="13"
+                     Foreground="#94A3B8"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="Nothing archived."
+                     IsVisible="{Binding HasNoArchived}"
+                     FontSize="13"
+                     Foreground="#64748B" />
+
+          <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding ArchivedHabits}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HabitItemViewModel">
+                  <Border Background="#0F172A" CornerRadius="12" Padding="12">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Name}"
+                                 FontSize="15"
+                                 FontWeight="SemiBold"
+                                 Foreground="#F8FAFC"
+                                 TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding MetaLabel}" FontSize="11" Foreground="#64748B" />
+                      <Grid ColumnDefinitions="*,*">
+                        <Button Grid.Column="0"
+                                Content="Restore"
+                                Command="{Binding RestoreCommand}"
+                                Background="#FBBF24"
+                                Foreground="#1F2937"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                CornerRadius="10"
+                                BorderThickness="0"
+                                Padding="10,8"
+                                Margin="0,0,5,0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="Delete"
+                                Command="{Binding DeleteCommand}"
+                                Background="#7F1D1D"
+                                Foreground="#FECACA"
+                                FontSize="12"
+                                CornerRadius="10"
+                                BorderThickness="0"
+                                Padding="10,8"
+                                Margin="5,0,0,0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <Button Content="Close"
+                  Command="{Binding CloseArchiveListCommand}"
+                  Background="#334155"
+                  Foreground="#E2E8F0"
+                  CornerRadius="12"
+                  BorderThickness="0"
+                  Padding="14,10"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Delete confirmation -->
+    <Border IsVisible="{Binding IsDeleteConfirmOpen}"
+            Background="#E6000206"
+            Padding="20">
+      <Border Background="#1E293B"
+              CornerRadius="24"
+              Padding="22"
+              MaxWidth="400"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Delete this habit?" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock Text="{Binding DeleteTargetName}"
+                     FontSize="15"
+                     FontWeight="SemiBold"
+                     Foreground="#FBBF24"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="This removes the habit and its whole history, including notes. This cannot be undone."
+                     FontSize="13"
+                     Foreground="#94A3B8"
+                     TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,*" Margin="0,6,0,0">
+            <Button Grid.Column="0"
+                    Content="Cancel"
+                    Command="{Binding CancelDeleteCommand}"
+                    Background="#334155"
+                    Foreground="#E2E8F0"
+                    CornerRadius="12"
+                    BorderThickness="0"
+                    Padding="14,10"
+                    Margin="0,0,6,0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <Button Grid.Column="1"
+                    Content="Delete"
+                    Command="{Binding ConfirmDeleteCommand}"
+                    Background="#DC2626"
+                    Foreground="#FEF2F2"
+                    FontWeight="Bold"
+                    CornerRadius="12"
+                    BorderThickness="0"
+                    Padding="14,10"
+                    Margin="6,0,0,0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>
