@@ -24,7 +24,7 @@ Both builds are self-contained, so the .NET runtime is included. They read and w
 | Minimum Android | 7.0 / API 24 |
 | Target Android | API 37 |
 | Architectures | `arm64-v8a`, `x86_64` |
-| SHA-256 | `CD169B945E19B6FE1177A6F9D0012A8A366655198DE9E7CBAC02D43A5D5381EC` |
+| SHA-256 | `855CB98C9DD0A0B8E01335F68EDA4FA29E4CCBCFD43D60B9310350E5F1FEF7C9` |
 | Permissions | Notifications, receive boot completed, internet |
 
 This v1.1 APK includes friend accounts, shared-habit progress and two-way sync with the PC app. It is self-signed for sideloading, is not published on Google Play, and works on 64-bit Android phones/tablets and x86_64 emulators. Configure your Supabase project in the app's **Friends** page to use sync.

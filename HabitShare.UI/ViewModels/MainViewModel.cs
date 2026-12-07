@@ -851,7 +851,7 @@ public sealed partial class MainViewModel : ObservableObject
             _socialSettingsStore.Save(settings);
             _socialSessionStore.Clear();
             _socialClient?.Dispose();
-            _socialClient = new SupabaseSocialClient(settings);
+            _socialClient = CreateSocialClient(settings);
             IsSocialConfigured = true;
             IsSocialSignedIn = false;
             SocialIdentityLabel = string.Empty;
@@ -995,6 +995,13 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    private SupabaseSocialClient CreateSocialClient(SupabaseSettings settings)
+    {
+        var client = new SupabaseSocialClient(settings);
+        client.SessionChanged += (_, _) => SaveSocialSession();
+        return client;
+    }
+
     private bool EnsureSocialClient()
     {
         if (_socialClient?.IsSignedIn == true)
@@ -1015,7 +1022,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 _socialSettingsStore.Save(settings);
                 _socialClient?.Dispose();
-                _socialClient = new SupabaseSocialClient(settings);
+                _socialClient = CreateSocialClient(settings);
                 IsSocialConfigured = true;
             }
             catch (Exception exception)
@@ -1045,7 +1052,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var settings = new SupabaseSettings(SupabaseUrl.Trim(), SupabaseAnonKey.Trim());
             _socialClient?.Dispose();
-            _socialClient = new SupabaseSocialClient(settings);
+            _socialClient = CreateSocialClient(settings);
 
             if (!await _socialClient.RestoreSessionAsync(session))
             {

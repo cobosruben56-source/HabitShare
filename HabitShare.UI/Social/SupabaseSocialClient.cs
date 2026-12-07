@@ -34,6 +34,9 @@ public sealed class SupabaseSocialClient : IDisposable
 
     public string? Email => _email;
 
+    /// <summary>Raised when a sign-in or token refresh changes the stored session.</summary>
+    public event EventHandler? SessionChanged;
+
     public bool IsSignedIn => !string.IsNullOrWhiteSpace(_accessToken) && UserId is not null;
 
     public SupabaseSession? Session => IsSignedIn && !string.IsNullOrWhiteSpace(_refreshToken)
@@ -241,6 +244,7 @@ public sealed class SupabaseSocialClient : IDisposable
         UserId = response.User.Id;
         _accessTokenExpiresAt = DateTimeOffset.UtcNow.AddSeconds(
             response.ExpiresIn > 0 ? response.ExpiresIn : 3600);
+        SessionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task EnsureAccessTokenAsync(CancellationToken cancellationToken)
