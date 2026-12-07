@@ -2,13 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:HabitShare.UI.Views"
         x:Class="HabitShare.UI.Views.MainWindow"
-        Title="HabitShare"
-        Width="430"
-        Height="880"
-        MinWidth="360"
+        Title="HabitShare — PC"
+        Width="1200"
+        Height="700"
+        MinWidth="980"
         MinHeight="600"
+        Background="#0B1224"
         WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        CanResize="True">
 
-  <views:MainView />
+  <views:DesktopView />
 </Window>

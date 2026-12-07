@@ -7,6 +7,7 @@ using HabitShare.UI;
 
 [assembly: UsesPermission(Android.Manifest.Permission.PostNotifications)]
 [assembly: UsesPermission(Android.Manifest.Permission.ReceiveBootCompleted)]
+[assembly: UsesPermission(Android.Manifest.Permission.Internet)]
 
 namespace HabitShare.Android;
 

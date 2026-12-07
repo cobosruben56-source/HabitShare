@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HabitShare.Core;
+using HabitShare.UI.Social;
 
 namespace HabitShare.UI.ViewModels;
 
@@ -15,6 +16,10 @@ public sealed partial class MainViewModel : ObservableObject
     private Habit? _pendingDelete;
     private DateOnly _selectedDate = Today;
     private int _statusVersion;
+    private readonly SupabaseSettingsStore _socialSettingsStore = new();
+    private readonly SupabaseSessionStore _socialSessionStore = new();
+    private readonly SemaphoreSlim _socialSyncGate = new(1, 1);
+    private SupabaseSocialClient? _socialClient;
 
     public ObservableCollection<HabitItemViewModel> Habits { get; } = [];
 
@@ -25,6 +30,8 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<ReminderOption> ReminderOptions { get; } = [];
 
     public ObservableCollection<HeatmapWeek> HeatmapWeeks { get; } = [];
+
+    public ObservableCollection<SocialConnectionViewModel> SocialConnections { get; } = [];
 
     [ObservableProperty] private string todayLabel = string.Empty;
     [ObservableProperty] private string quote = string.Empty;
@@ -47,6 +54,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string formSubtitle = "What do you want to show up for?";
     [ObservableProperty] private string newHabitName = string.Empty;
     [ObservableProperty] private string newHabitReason = string.Empty;
+    [ObservableProperty] private bool shareHabitWithFriends;
     [ObservableProperty] private string formScheduleSummary = "Every day";
     [ObservableProperty] private ReminderOption? selectedReminder1;
     [ObservableProperty] private ReminderOption? selectedReminder2;
@@ -56,6 +64,27 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool isShareCardOpen;
     [ObservableProperty] private string shareCardText = string.Empty;
     [ObservableProperty] private string shareStatus = string.Empty;
+
+    [ObservableProperty] private bool isFriendsOpen;
+    [ObservableProperty] private string supabaseUrl = string.Empty;
+    [ObservableProperty] private string supabaseAnonKey = string.Empty;
+    [ObservableProperty] private string socialEmail = string.Empty;
+    [ObservableProperty] private string socialPassword = string.Empty;
+    [ObservableProperty] private string socialUsername = string.Empty;
+    [ObservableProperty] private string friendUsername = string.Empty;
+    [ObservableProperty] private string socialStatus = string.Empty;
+    [ObservableProperty] private string socialIdentityLabel = string.Empty;
+    [ObservableProperty] private string lastSyncLabel = "Not synced yet";
+    [ObservableProperty] private bool isSocialConfigured;
+    [ObservableProperty] private bool isSocialSignedIn;
+
+    public bool IsSocialSignedOut => !IsSocialSignedIn;
+
+    public bool HasSocialConnections => SocialConnections.Count > 0;
+
+    public bool HasNoSocialConnections => SocialConnections.Count == 0;
+
+    public bool HasSocialStatus => !string.IsNullOrWhiteSpace(SocialStatus);
 
     [ObservableProperty] private bool isDetailOpen;
     [ObservableProperty] private HabitItemViewModel? selectedHabit;
@@ -75,6 +104,11 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _store = store ?? new HabitStore();
         _habits = [.. _store.Load()];
+        var socialSettings = _socialSettingsStore.Load();
+        SupabaseUrl = socialSettings.Url;
+        SupabaseAnonKey = socialSettings.AnonKey;
+        IsSocialConfigured = socialSettings.IsConfigured;
+        _ = RestoreSocialSessionAsync();
         TodayLabel = Today.ToString("dddd, MMMM d");
         Quote = HabitService.GetDailyQuote();
 
@@ -111,7 +145,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void RebuildHabits()
     {
         Habits.Clear();
-        foreach (var habit in _habits.Where(habit => !habit.IsArchived))
+        foreach (var habit in _habits.Where(habit => !habit.IsArchived && habit.DeletedAt is null))
         {
             Habits.Add(new HabitItemViewModel(
                 habit,
@@ -121,7 +155,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         ArchivedHabits.Clear();
-        foreach (var habit in _habits.Where(habit => habit.IsArchived))
+        foreach (var habit in _habits.Where(habit => habit.IsArchived && habit.DeletedAt is null))
         {
             ArchivedHabits.Add(new HabitItemViewModel(
                 habit,
@@ -144,7 +178,7 @@ public sealed partial class MainViewModel : ObservableObject
             habit.Refresh();
         }
 
-        var active = _habits.Where(habit => !habit.IsArchived).ToList();
+        var active = _habits.Where(habit => !habit.IsArchived && habit.DeletedAt is null).ToList();
         TotalHabits = active.Count;
         DueToday = active.Count(HabitService.IsDueToday);
         CheckedInToday = active.Count(HabitService.IsCompletedToday);
@@ -165,15 +199,23 @@ public sealed partial class MainViewModel : ObservableObject
             ? "Nothing scheduled this week yet."
             : $"{weekDone} of {weekTarget} check-ins this week";
 
-        var archivedCount = _habits.Count(habit => habit.IsArchived);
+        var archivedCount = _habits.Count(habit => habit.IsArchived && habit.DeletedAt is null);
         HasArchived = archivedCount > 0;
         HasNoArchived = archivedCount == 0;
         ArchivedButtonLabel = $"Archived ({archivedCount})";
 
         if (SelectedHabit is not null)
         {
-            SelectedHabit.Refresh();
-            RebuildHeatmap();
+            if (SelectedHabit.Habit.DeletedAt is not null)
+            {
+                SelectedHabit = null;
+                IsDetailOpen = false;
+            }
+            else
+            {
+                SelectedHabit.Refresh();
+                RebuildHeatmap();
+            }
         }
 
         RefreshShareCard();
@@ -346,8 +388,38 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void PersistAndRefresh()
     {
-        _store.Save(_habits);
+        PersistHabits();
         Refresh();
+    }
+
+    private void PersistHabits()
+    {
+        _store.Save(_habits);
+        if (_socialClient?.IsSignedIn == true)
+        {
+            _ = SyncSharedHabitsInBackgroundAsync();
+        }
+    }
+
+    private async Task SyncSharedHabitsInBackgroundAsync()
+    {
+        await _socialSyncGate.WaitAsync();
+        try
+        {
+            if (_socialClient?.IsSignedIn == true)
+            {
+                await _socialClient.SyncHabitsAsync(_habits.ToList());
+                SaveSocialSession();
+            }
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not sync habits: {exception.Message}";
+        }
+        finally
+        {
+            _socialSyncGate.Release();
+        }
     }
 
     private void UpdateFormScheduleSummary()
@@ -375,6 +447,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         NewHabitName = string.Empty;
         NewHabitReason = string.Empty;
+        ShareHabitWithFriends = true;
         FormMessage = null;
         SetScheduleMask(HabitService.EveryDayMask);
         ResetReminderSlots();
@@ -476,6 +549,7 @@ public sealed partial class MainViewModel : ObservableObject
         FormSubtitle = "Adjust the plan, not the ambition.";
         NewHabitName = habit.Name;
         NewHabitReason = habit.Reason;
+        ShareHabitWithFriends = habit.ShareWithFriends;
         FormMessage = null;
         SetScheduleMask(habit.ScheduleMask);
         SetReminderSlots(HabitService.GetReminderTimes(habit));
@@ -533,11 +607,13 @@ public sealed partial class MainViewModel : ObservableObject
                 Reason = reason,
                 ScheduleMask = mask,
                 ReminderTimes = reminders,
-                CreatedDate = HabitService.FormatDate(Today)
+                ShareWithFriends = ShareHabitWithFriends,
+                CreatedDate = HabitService.FormatDate(Today),
+                UpdatedAt = DateTimeOffset.UtcNow
             };
             HabitService.EnsureDefaults(habit);
             _habits.Add(habit);
-            _store.Save(_habits);
+            PersistHabits();
 
             IsFormOpen = false;
             RebuildHabits();
@@ -552,7 +628,9 @@ public sealed partial class MainViewModel : ObservableObject
         edited.ScheduleMask = mask;
         edited.ReminderTimes = reminders;
         edited.ReminderTime = null;
-        _store.Save(_habits);
+        edited.ShareWithFriends = ShareHabitWithFriends;
+        edited.UpdatedAt = DateTimeOffset.UtcNow;
+        PersistHabits();
 
         _editingHabit = null;
         IsFormOpen = false;
@@ -602,7 +680,7 @@ public sealed partial class MainViewModel : ObservableObject
             HabitService.CheckIn(habit, _selectedDate);
         }
 
-        _store.Save(_habits);
+        PersistHabits();
         Refresh();
         RefreshSelectedDay(reloadNote: false);
         DetailMessage = wasDone ? "Removed that check-in." : "Check-in saved.";
@@ -629,7 +707,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         HabitService.SetNote(SelectedHabit.Habit, _selectedDate, SelectedDayNote);
-        _store.Save(_habits);
+        PersistHabits();
         SelectedDayNote = HabitService.GetNote(SelectedHabit.Habit, _selectedDate) ?? string.Empty;
         DetailMessage = string.IsNullOrWhiteSpace(SelectedDayNote) ? "Note cleared." : "Note saved.";
     }
@@ -644,7 +722,8 @@ public sealed partial class MainViewModel : ObservableObject
 
         var habit = SelectedHabit.Habit;
         habit.IsArchived = true;
-        _store.Save(_habits);
+        habit.UpdatedAt = DateTimeOffset.UtcNow;
+        PersistHabits();
 
         IsDetailOpen = false;
         SelectedHabit = null;
@@ -656,7 +735,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnRestoreHabit(HabitItemViewModel item)
     {
         item.Habit.IsArchived = false;
-        _store.Save(_habits);
+        item.Habit.UpdatedAt = DateTimeOffset.UtcNow;
+        PersistHabits();
         RebuildHabits();
         Refresh();
         ShowStatus($"{item.Habit.Name} is back in your list.");
@@ -696,8 +776,10 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var habit = _pendingDelete;
-        _habits.Remove(habit);
-        _store.Save(_habits);
+        var now = DateTimeOffset.UtcNow;
+        habit.DeletedAt = now;
+        habit.UpdatedAt = now;
+        PersistHabits();
 
         if (SelectedHabit?.Habit == habit)
         {
@@ -717,6 +799,474 @@ public sealed partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void CloseArchiveList() => IsArchiveListOpen = false;
+
+    [RelayCommand]
+    private async Task OpenFriendsAsync()
+    {
+        IsFriendsOpen = true;
+        IsFormOpen = false;
+        IsShareCardOpen = false;
+        IsDetailOpen = false;
+        IsArchiveListOpen = false;
+        if (_socialClient?.IsSignedIn == true)
+        {
+            try
+            {
+                await SyncAndRefreshFriendsAsync();
+            }
+            catch (Exception exception)
+            {
+                SocialStatus = $"Could not sync: {exception.Message}";
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void CloseFriends() => IsFriendsOpen = false;
+
+    /// <summary>Returns the desktop shell to the Today page and closes any sheet.</summary>
+    [RelayCommand]
+    private void ShowToday()
+    {
+        IsFriendsOpen = false;
+        IsFormOpen = false;
+        IsDetailOpen = false;
+        IsArchiveListOpen = false;
+        IsShareCardOpen = false;
+    }
+
+    [RelayCommand]
+    private void SaveSocialSettings()
+    {
+        var settings = new SupabaseSettings(SupabaseUrl.Trim(), SupabaseAnonKey.Trim());
+        if (!settings.IsConfigured)
+        {
+            SocialStatus = "Enter a valid HTTPS Supabase project URL and its public anon key.";
+            IsSocialConfigured = false;
+            return;
+        }
+
+        try
+        {
+            _socialSettingsStore.Save(settings);
+            _socialSessionStore.Clear();
+            _socialClient?.Dispose();
+            _socialClient = new SupabaseSocialClient(settings);
+            IsSocialConfigured = true;
+            IsSocialSignedIn = false;
+            SocialIdentityLabel = string.Empty;
+            LastSyncLabel = "Not synced yet";
+            SocialConnections.Clear();
+            NotifySocialConnectionsChanged();
+            SocialStatus = "Project settings saved. Create an account or sign in.";
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not save project settings: {exception.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SignUpAsync()
+    {
+        if (!EnsureSocialClient())
+        {
+            return;
+        }
+
+        var email = SocialEmail.Trim();
+        var username = SocialUsername.Trim();
+        if (username.Length is < 3 or > 24
+            || !username.All(character => char.IsAsciiLetterOrDigit(character) || character == '_'))
+        {
+            SocialStatus = "Usernames must be 3-24 letters, numbers, or underscores.";
+            return;
+        }
+
+        if (SocialPassword.Length < 8)
+        {
+            SocialStatus = "Use a password with at least 8 characters.";
+            return;
+        }
+
+        try
+        {
+            var signedIn = await _socialClient!.SignUpAsync(email, SocialPassword, username);
+            SocialPassword = string.Empty;
+            if (signedIn)
+            {
+                SetSocialSignedIn(email);
+                SaveSocialSession();
+                await SyncAndRefreshFriendsAsync();
+            }
+            else
+            {
+                SocialStatus = "Account created. Confirm your email, then sign in.";
+            }
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not create account: {exception.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SignInAsync()
+    {
+        if (!EnsureSocialClient())
+        {
+            return;
+        }
+
+        try
+        {
+            await _socialClient!.SignInAsync(SocialEmail.Trim(), SocialPassword);
+            SocialPassword = string.Empty;
+            SetSocialSignedIn(SocialEmail.Trim());
+            SaveSocialSession();
+            await SyncAndRefreshFriendsAsync();
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not sign in: {exception.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void SignOut()
+    {
+        _socialClient?.SignOut();
+        _socialSessionStore.Clear();
+        IsSocialSignedIn = false;
+        SocialIdentityLabel = string.Empty;
+        LastSyncLabel = "Not synced yet";
+        SocialConnections.Clear();
+        NotifySocialConnectionsChanged();
+        SocialStatus = "Signed out. Your local habits are unchanged.";
+    }
+
+    [RelayCommand]
+    private async Task AddFriendAsync()
+    {
+        if (_socialClient?.IsSignedIn != true)
+        {
+            SocialStatus = "Sign in before adding friends.";
+            return;
+        }
+
+        var username = FriendUsername.Trim();
+        if (username.Length is < 3 or > 24
+            || !username.All(character => char.IsAsciiLetterOrDigit(character) || character == '_'))
+        {
+            SocialStatus = "Enter a username (3-24 letters, numbers, or underscores).";
+            return;
+        }
+
+        try
+        {
+            await _socialClient.SendFriendRequestAsync(username);
+            FriendUsername = string.Empty;
+            SocialStatus = $"Friend request sent to {username}.";
+            await RefreshFriendsAsync();
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not add friend: {exception.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task SyncFriendsAsync()
+    {
+        if (_socialClient?.IsSignedIn != true)
+        {
+            SocialStatus = "Sign in to sync your habits with friends.";
+            return;
+        }
+
+        try
+        {
+            await SyncAndRefreshFriendsAsync();
+            SocialStatus = "Your shared habits and friends are up to date.";
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not sync: {exception.Message}";
+        }
+    }
+
+    private bool EnsureSocialClient()
+    {
+        if (_socialClient?.IsSignedIn == true)
+        {
+            return true;
+        }
+
+        var settings = new SupabaseSettings(SupabaseUrl.Trim(), SupabaseAnonKey.Trim());
+        if (!settings.IsConfigured)
+        {
+            SocialStatus = "Save a valid Supabase project URL and public anon key first.";
+            return false;
+        }
+
+        if (_socialClient is null || !IsSocialConfigured)
+        {
+            try
+            {
+                _socialSettingsStore.Save(settings);
+                _socialClient?.Dispose();
+                _socialClient = new SupabaseSocialClient(settings);
+                IsSocialConfigured = true;
+            }
+            catch (Exception exception)
+            {
+                SocialStatus = $"Could not configure Supabase: {exception.Message}";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private async Task RestoreSocialSessionAsync()
+    {
+        if (!IsSocialConfigured)
+        {
+            return;
+        }
+
+        var session = _socialSessionStore.Load();
+        if (session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var settings = new SupabaseSettings(SupabaseUrl.Trim(), SupabaseAnonKey.Trim());
+            _socialClient?.Dispose();
+            _socialClient = new SupabaseSocialClient(settings);
+
+            if (!await _socialClient.RestoreSessionAsync(session))
+            {
+                _socialSessionStore.Clear();
+                SocialStatus = "The saved session expired. Sign in again to keep syncing.";
+                return;
+            }
+
+            SetSocialSignedIn(session.Email);
+            SaveSocialSession();
+            await SyncAndRefreshFriendsAsync();
+            SocialStatus = "Signed in with your saved session. Shared habits are up to date.";
+        }
+        catch (Exception exception)
+        {
+            _socialSessionStore.Clear();
+            SignOut();
+            SocialStatus = $"Could not restore the saved session: {exception.Message}";
+        }
+    }
+
+    private void SaveSocialSession()
+    {
+        if (_socialClient?.Session is { } session)
+        {
+            _socialSessionStore.Save(session);
+        }
+    }
+
+    private void NotifySocialConnectionsChanged()
+    {
+        OnPropertyChanged(nameof(HasSocialConnections));
+        OnPropertyChanged(nameof(HasNoSocialConnections));
+    }
+
+    private void SetSocialSignedIn(string email)
+    {
+        IsSocialSignedIn = true;
+        SocialIdentityLabel = string.IsNullOrWhiteSpace(email)
+            ? "Signed in"
+            : $"Signed in as {email}";
+    }
+
+    partial void OnIsSocialSignedInChanged(bool value)
+        => OnPropertyChanged(nameof(IsSocialSignedOut));
+
+    partial void OnSocialStatusChanged(string value)
+        => OnPropertyChanged(nameof(HasSocialStatus));
+
+    private async Task SyncAndRefreshFriendsAsync()
+    {
+        var localChanged = false;
+        await _socialSyncGate.WaitAsync();
+        try
+        {
+            // Pull first so a fresh PC restores the habits from the phone, then
+            // push the merged result. Check-in dates are additive; metadata uses
+            // the newest UpdatedAt value.
+            var remote = await _socialClient!.GetMyHabitsAsync();
+            localChanged = MergeRemoteHabits(remote);
+            if (localChanged)
+            {
+                _store.Save(_habits);
+            }
+
+            await _socialClient.SyncHabitsAsync(_habits.ToList());
+            SaveSocialSession();
+        }
+        finally
+        {
+            _socialSyncGate.Release();
+        }
+
+        if (localChanged)
+        {
+            RebuildHabits();
+            Refresh();
+        }
+
+        await RefreshFriendsAsync();
+        LastSyncLabel = $"Synced {DateTime.Now:t}";
+    }
+
+    /// <summary>
+    /// Merges the signed-in user's cloud habits into the local list. Returns
+    /// true when the UI needs to be rebuilt.
+    /// </summary>
+    private bool MergeRemoteHabits(IReadOnlyList<SharedHabitRecord> remote)
+    {
+        var changed = false;
+
+        foreach (var record in remote)
+        {
+            if (string.IsNullOrWhiteSpace(record.LocalId))
+            {
+                continue;
+            }
+
+            var local = _habits.FirstOrDefault(habit => habit.Id == record.LocalId);
+            if (local is null)
+            {
+                var habit = new Habit
+                {
+                    Id = record.LocalId,
+                    Name = record.Name,
+                    Reason = record.Reason,
+                    ScheduleMask = record.ScheduleMask,
+                    CreatedDate = record.CreatedDate,
+                    CompletedDates = record.CompletedDates?
+                        .Where(value => HabitService.TryParseDate(value, out _))
+                        .Select(value =>
+                        {
+                            HabitService.TryParseDate(value, out var parsed);
+                            return HabitService.FormatDate(parsed);
+                        })
+                        .ToHashSet(StringComparer.Ordinal) ?? [],
+                    ShareWithFriends = record.IsShared,
+                    IsArchived = record.IsArchived,
+                    DeletedAt = record.DeletedAt,
+                    UpdatedAt = record.UpdatedAt
+                };
+                HabitService.EnsureDefaults(habit);
+                _habits.Add(habit);
+                changed = true;
+                continue;
+            }
+
+            if (record.DeletedAt is not null && local.DeletedAt is null)
+            {
+                local.DeletedAt = record.DeletedAt;
+                changed = true;
+            }
+
+            if (record.UpdatedAt > local.UpdatedAt)
+            {
+                local.Name = record.Name;
+                local.Reason = record.Reason;
+                local.ScheduleMask = HabitService.NormalizeMask(record.ScheduleMask);
+                if (!string.IsNullOrWhiteSpace(record.CreatedDate))
+                {
+                    local.CreatedDate = record.CreatedDate;
+                }
+
+                local.ShareWithFriends = record.IsShared;
+                local.IsArchived = record.IsArchived;
+                local.UpdatedAt = record.UpdatedAt;
+                changed = true;
+            }
+
+            var addedCheckIns = false;
+            foreach (var value in record.CompletedDates ?? [])
+            {
+                if (HabitService.TryParseDate(value, out var parsed)
+                    && local.CompletedDates.Add(HabitService.FormatDate(parsed)))
+                {
+                    addedCheckIns = true;
+                }
+            }
+
+            if (addedCheckIns)
+            {
+                changed = true;
+                if (record.UpdatedAt > local.UpdatedAt)
+                {
+                    local.UpdatedAt = record.UpdatedAt;
+                }
+            }
+        }
+
+        return changed;
+    }
+
+    private async Task RefreshFriendsAsync()
+    {
+        if (_socialClient?.IsSignedIn != true)
+        {
+            return;
+        }
+
+        var connections = await _socialClient.GetConnectionsAsync();
+        var items = connections
+            .Select(connection => new SocialConnectionViewModel(connection, RespondToFriendRequestAsync))
+            .ToList();
+        var acceptedIds = connections
+            .Where(connection => connection.Status == "accepted")
+            .Select(connection => connection.UserId)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var sharedHabits = await _socialClient.GetSharedHabitsAsync(acceptedIds);
+        foreach (var item in items.Where(item => item.IsAccepted))
+        {
+            foreach (var record in sharedHabits.Where(record => record.UserId == item.Connection.UserId))
+            {
+                item.AddHabit(new SocialHabitViewModel(record));
+            }
+        }
+
+        SocialConnections.Clear();
+        foreach (var item in items)
+        {
+            SocialConnections.Add(item);
+        }
+
+        NotifySocialConnectionsChanged();
+    }
+
+    private async Task RespondToFriendRequestAsync(SocialConnectionViewModel item, bool accept)
+    {
+        try
+        {
+            await _socialClient!.RespondToFriendRequestAsync(item.Connection.RequestId, accept);
+            SocialStatus = accept
+                ? $"You and {item.Username} are now friends."
+                : $"Declined {item.Username}'s friend request.";
+            await RefreshFriendsAsync();
+        }
+        catch (Exception exception)
+        {
+            SocialStatus = $"Could not update friend request: {exception.Message}";
+        }
+    }
 
     [RelayCommand]
     private void CloseDetail()

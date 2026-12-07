@@ -62,6 +62,10 @@ public sealed partial class HabitItemViewModel : ObservableObject
 
     public string CompletionRateLabel => $"{CompletionRate}%";
 
+    public bool IsSharedWithFriends => Habit.ShareWithFriends;
+
+    public string ShareLabel => IsSharedWithFriends ? "Shared with friends" : "Private";
+
     public string StreakLabel => Streak == 1 ? "1 day" : $"{Streak} days";
 
     public string MetaLabel => HasReminder
@@ -112,6 +116,8 @@ public sealed partial class HabitItemViewModel : ObservableObject
         OnPropertyChanged(nameof(TotalCheckIns));
         OnPropertyChanged(nameof(CompletionRate));
         OnPropertyChanged(nameof(CompletionRateLabel));
+        OnPropertyChanged(nameof(IsSharedWithFriends));
+        OnPropertyChanged(nameof(ShareLabel));
         OnPropertyChanged(nameof(StreakLabel));
         OnPropertyChanged(nameof(MetaLabel));
         OnPropertyChanged(nameof(CheckInLabel));

@@ -111,6 +111,12 @@ public static class HabitService
             changed = true;
         }
 
+        if (habit.UpdatedAt == default)
+        {
+            habit.UpdatedAt = new DateTimeOffset(created.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            changed = true;
+        }
+
         var reminders = GetReminderTimes(habit);
         if (habit.ReminderTime is not null)
         {
@@ -232,7 +238,7 @@ public static class HabitService
         => (habit.ScheduleMask & (1 << DayIndex(date))) != 0;
 
     public static bool IsDueToday(Habit habit)
-        => !habit.IsArchived && IsScheduledOn(habit, Today);
+        => habit.DeletedAt is null && !habit.IsArchived && IsScheduledOn(habit, Today);
 
     public static bool IsCompletedOn(Habit habit, DateOnly date)
         => habit.CompletedDates.Contains(FormatDate(date));
@@ -256,11 +262,25 @@ public static class HabitService
             SetNote(habit, day, note);
         }
 
-        return habit.CompletedDates.Add(FormatDate(day));
+        var added = habit.CompletedDates.Add(FormatDate(day));
+        if (added)
+        {
+            habit.UpdatedAt = DateTimeOffset.UtcNow;
+        }
+
+        return added;
     }
 
     public static bool UndoCheckIn(Habit habit, DateOnly? date = null)
-        => habit.CompletedDates.Remove(FormatDate(date ?? Today));
+    {
+        if (!habit.CompletedDates.Remove(FormatDate(date ?? Today)))
+        {
+            return false;
+        }
+
+        habit.UpdatedAt = DateTimeOffset.UtcNow;
+        return true;
+    }
 
     public static bool ToggleCheckIn(Habit habit, DateOnly? date = null)
         => IsCompletedOn(habit, date ?? Today)
@@ -468,20 +488,20 @@ public static class HabitService
         }
 
         var card = new StringBuilder();
-        card.AppendLine("---------- MY HABIT CHECK-IN ----------");
+        card.AppendLine("---------- MY HABIT PROGRESS ----------");
 
         foreach (var habit in selected)
         {
-            var checkedIn = IsCompletedToday(habit);
-            card.AppendLine($"• {habit.Name} — {GetStreak(habit)}-day streak{(checkedIn ? " (checked in today)" : "")}");
-            card.AppendLine($"  {GetScheduleLabel(habit)} · best {GetBestStreak(habit)} days · {GetTotalCheckIns(habit)} check-ins");
+            var (done, target) = GetWeekProgress(habit);
+            card.AppendLine($"• {habit.Name} — {GetCompletionRate(habit)}% consistency over 30 days");
+            card.AppendLine($"  {GetScheduleLabel(habit)} · {done}/{target} this week · {GetStreak(habit)}-day streak");
             if (!string.IsNullOrWhiteSpace(habit.Reason))
             {
                 card.AppendLine($"  {habit.Reason}");
             }
         }
 
-        card.AppendLine("Progress over perfection. What habit are you working on?");
+        card.AppendLine("Progress over perfection. Let's keep showing up.");
         card.AppendLine("----------------------------------------");
         return card.ToString().TrimEnd();
     }

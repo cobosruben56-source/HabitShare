@@ -32,7 +32,7 @@ public sealed class ReminderReceiver : BroadcastReceiver
         try
         {
             habit = new HabitStore().Load().FirstOrDefault(item => item.Id == habitId);
-            if (habit is null || habit.IsArchived)
+            if (habit is null || habit.IsArchived || habit.DeletedAt is not null)
             {
                 return;
             }

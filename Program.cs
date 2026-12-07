@@ -47,7 +47,7 @@ while (true)
 
 static void ShowHabits(IReadOnlyList<Habit> habits)
 {
-    var active = habits.Where(habit => !habit.IsArchived).ToList();
+    var active = habits.Where(habit => !habit.IsArchived && habit.DeletedAt is null).ToList();
     if (active.Count == 0)
     {
         Console.WriteLine("No habits yet. Add one to start your journey.");
@@ -74,7 +74,7 @@ static void ShowHabits(IReadOnlyList<Habit> habits)
         }
     }
 
-    var archived = habits.Count(habit => habit.IsArchived);
+    var archived = habits.Count(habit => habit.IsArchived && habit.DeletedAt is null);
     if (archived > 0)
     {
         Console.WriteLine($"({archived} archived habit(s) hidden.)");
@@ -153,7 +153,7 @@ static void AddHabit(List<Habit> habits, IHabitStore store)
 
 static void CheckIn(List<Habit> habits, IHabitStore store)
 {
-    var active = habits.Where(habit => !habit.IsArchived).ToList();
+    var active = habits.Where(habit => !habit.IsArchived && habit.DeletedAt is null).ToList();
     if (active.Count == 0)
     {
         Console.WriteLine("Add a habit before checking in.");
@@ -183,7 +183,7 @@ static void CheckIn(List<Habit> habits, IHabitStore store)
 
 static void ShowDetails(List<Habit> habits, IHabitStore store)
 {
-    var active = habits.Where(habit => !habit.IsArchived).ToList();
+    var active = habits.Where(habit => !habit.IsArchived && habit.DeletedAt is null).ToList();
     if (active.Count == 0)
     {
         Console.WriteLine("Add a habit first.");
@@ -261,7 +261,7 @@ static void ShowDetails(List<Habit> habits, IHabitStore store)
 
 static void CreateShareCard(IReadOnlyList<Habit> habits)
 {
-    var active = habits.Where(habit => !habit.IsArchived).ToList();
+    var active = habits.Where(habit => !habit.IsArchived && habit.DeletedAt is null).ToList();
     if (active.Count == 0)
     {
         Console.WriteLine("Add a habit before creating a share card.");

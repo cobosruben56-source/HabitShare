@@ -11,8 +11,8 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // Android uses IActivityApplicationLifetime in Avalonia 12; the desktop head uses
-        // IClassicDesktopStyleApplicationLifetime. Both show the same mobile-first view.
+        // Android uses IActivityApplicationLifetime in Avalonia 12 and keeps the
+        // mobile-first view. The desktop head gets the wider, PC-optimised shell.
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow();

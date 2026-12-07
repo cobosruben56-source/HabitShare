@@ -31,8 +31,27 @@ public sealed class Habit
     /// <summary>Archived habits keep their history but leave the main list.</summary>
     public bool IsArchived { get; set; }
 
+    /// <summary>
+    /// Whether accepted friends can see this habit and its progress.
+    /// Habits are shared by default; turn this off to hide one.
+    /// </summary>
+    public bool ShareWithFriends { get; set; } = true;
+
     /// <summary>The first day the habit existed, in <c>yyyy-MM-dd</c> format.</summary>
     public string CreatedDate { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Set when the habit is deleted. The record stays local and in the cloud as
+    /// a tombstone so the deletion reaches other devices instead of the habit
+    /// being uploaded again by a device that was offline.
+    /// </summary>
+    public DateTimeOffset? DeletedAt { get; set; }
+
+    /// <summary>
+    /// Last local change, used to merge habits between the phone and the PC.
+    /// Older data is stamped from its creation date on load.
+    /// </summary>
+    public DateTimeOffset UpdatedAt { get; set; }
 
     /// <summary>Dates in <c>yyyy-MM-dd</c> format.</summary>
     public HashSet<string> CompletedDates { get; set; } = [];

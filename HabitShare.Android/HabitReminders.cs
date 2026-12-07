@@ -123,7 +123,7 @@ public static class HabitReminders
 
     private static bool ScheduleNext(Context context, AlarmManager alarms, Habit habit, string timeValue)
     {
-        if (habit.IsArchived || !HabitService.TryParseReminder(timeValue, out var time))
+        if (habit.IsArchived || habit.DeletedAt is not null || !HabitService.TryParseReminder(timeValue, out var time))
         {
             return false;
         }
