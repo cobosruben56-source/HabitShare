@@ -76,13 +76,6 @@ public partial class DesktopView : UserControl
                 viewModel.OpenAddHabitCommand.Execute(null);
                 e.Handled = true;
                 break;
-            case Key.R:
-                if (viewModel.IsSocialSignedIn)
-                {
-                    viewModel.SyncFriendsCommand.Execute(null);
-                }
-                e.Handled = true;
-                break;
             case Key.D1:
                 viewModel.ShowTodayCommand.Execute(null);
                 e.Handled = true;

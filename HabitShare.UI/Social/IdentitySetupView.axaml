@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:social="using:HabitShare.UI.Social"
+             x:Class="HabitShare.UI.Social.IdentitySetupView"
+             x:DataType="social:LocalIdentityViewModel">
+
+  <Border IsVisible="{Binding IsSetupVisible}"
+          Background="#F20B1224"
+          Padding="20">
+    <Border Background="#111827"
+            BorderBrush="#334155"
+            BorderThickness="1"
+            CornerRadius="24"
+            Padding="24"
+            MaxWidth="560"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+      <ScrollViewer MaxHeight="720" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Create your local identity"
+                     FontSize="26"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="HabitShare has no central account server. Your Ed25519 identity, habits, and friends live on this device. Sharing sends signed, encrypted updates directly between peers; the PC app is a client/backup peer, never an account server."
+                     FontSize="12"
+                     Foreground="#94A3B8"
+                     TextWrapping="Wrap" />
+
+          <Border IsVisible="{Binding !HasIdentity}"
+                  Background="#0F172A"
+                  CornerRadius="14"
+                  Padding="14">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Choose a display name"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         Foreground="#E2E8F0" />
+              <TextBox Text="{Binding DisplayName}"
+                       Watermark="How friends should see you"
+                       MaxLength="48"
+                       Background="#1E293B"
+                       Foreground="#F8FAFC"
+                       BorderBrush="#475569"
+                       CornerRadius="10"
+                       Padding="12,10" />
+              <Button Content="Create my local identity"
+                      Command="{Binding CreateIdentityCommand}"
+                      Background="#FBBF24"
+                      Foreground="#1F2937"
+                      FontWeight="Bold"
+                      CornerRadius="10"
+                      BorderThickness="0"
+                      Padding="14,10"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <Border IsVisible="{Binding IsRecoveryPhraseVisible}"
+                  Background="#451A03"
+                  BorderBrush="#92400E"
+                  BorderThickness="1"
+                  CornerRadius="14"
+                  Padding="14">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Show seed phrase"
+                         FontSize="16"
+                         FontWeight="Bold"
+                         Foreground="#FDE68A" />
+              <TextBlock Text="Write these 12 words down now. Anyone who has them can control this identity. HabitShare cannot recover a lost phrase."
+                         FontSize="12"
+                         Foreground="#FDE68A"
+                         TextWrapping="Wrap" />
+              <TextBox Text="{Binding RecoveryPhrase}"
+                       IsReadOnly="True"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="76"
+                       Background="#1E293B"
+                       Foreground="#F8FAFC"
+                       BorderBrush="#92400E"
+                       CornerRadius="10"
+                       Padding="10,8" />
+              <Button Content="Copy seed phrase"
+                      Click="OnCopyRecoveryPhrase"
+                      Background="#92400E"
+                      Foreground="#FEF3C7"
+                      CornerRadius="10"
+                      BorderThickness="0"
+                      Padding="12,8" />
+              <Button Content="I've written it down"
+                      Command="{Binding ConfirmRecoveryPhraseSavedCommand}"
+                      Background="#FBBF24"
+                      Foreground="#1F2937"
+                      FontWeight="Bold"
+                      CornerRadius="10"
+                      BorderThickness="0"
+                      Padding="12,10"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <Border IsVisible="{Binding !HasIdentity}"
+                  Background="#0F172A"
+                  CornerRadius="14"
+                  Padding="14">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Already have a recovery phrase?"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         Foreground="#E2E8F0" />
+              <TextBox Text="{Binding RecoveryPhraseInput}"
+                       Watermark="Enter your 12- or 24-word BIP-39 phrase"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="64"
+                       Background="#1E293B"
+                       Foreground="#F8FAFC"
+                       BorderBrush="#475569"
+                       CornerRadius="10"
+                       Padding="10,8" />
+              <Button Content="Restore identity from phrase"
+                      Command="{Binding RestoreFromRecoveryPhraseCommand}"
+                      Background="#334155"
+                      Foreground="#E2E8F0"
+                      CornerRadius="10"
+                      BorderThickness="0"
+                      Padding="12,8"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="{Binding Status}"
+                     FontSize="12"
+                     Foreground="#FBBF24"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="By creating an identity you accept that no central server hosts your account, that you are responsible for your device and backups, and that public relays used for sync are independent third parties."
+                     FontSize="10"
+                     Foreground="#64748B"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Border>
+</UserControl>

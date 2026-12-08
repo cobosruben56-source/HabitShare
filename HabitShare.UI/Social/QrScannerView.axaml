@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:social="using:HabitShare.UI.Social"
+             x:Class="HabitShare.UI.Social.QrScannerView"
+             x:DataType="social:LocalIdentityViewModel">
+
+  <Border IsVisible="{Binding IsScannerOpen}"
+          Background="#F20B1224"
+          Padding="20">
+    <Border Background="#111827"
+            BorderBrush="#334155"
+            BorderThickness="1"
+            CornerRadius="24"
+            Padding="22"
+            MaxWidth="520"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Scan QR code"
+                     FontSize="24"
+                     FontWeight="Bold"
+                     Foreground="#F8FAFC" />
+          <Button Grid.Column="1"
+                  Content="×"
+                  Command="{Binding CloseScannerCommand}"
+                  Background="#334155"
+                  Foreground="#E2E8F0"
+                  FontSize="18"
+                  CornerRadius="10"
+                  BorderThickness="0"
+                  Width="40"
+                  Height="40" />
+        </Grid>
+        <TextBlock Text="Choose a photo or screenshot of a HabitShare QR code. The signed link is verified before any friend or habit is added."
+                   FontSize="12"
+                   Foreground="#94A3B8"
+                   TextWrapping="Wrap" />
+
+        <Button Content="Choose QR image"
+                Click="OnChooseQrImage"
+                Background="#FBBF24"
+                Foreground="#1F2937"
+                FontWeight="Bold"
+                CornerRadius="10"
+                BorderThickness="0"
+                Padding="14,10"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" />
+
+        <TextBlock Text="Or paste the link"
+                   FontSize="12"
+                   Foreground="#CBD5E1" />
+        <TextBox Text="{Binding ScannedLink}"
+                 Watermark="habitshare://invite?data=..."
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 MinHeight="64"
+                 Background="#1E293B"
+                 Foreground="#F8FAFC"
+                 BorderBrush="#475569"
+                 CornerRadius="10"
+                 Padding="10,8" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+          <Button Grid.Column="0"
+                  Content="Use link"
+                  Command="{Binding UseScannedLinkCommand}"
+                  Background="#334155"
+                  Foreground="#E2E8F0"
+                  CornerRadius="10"
+                  BorderThickness="0"
+                  Padding="14,10"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" />
+          <Button Grid.Column="1"
+                  Content="Close"
+                  Command="{Binding CloseScannerCommand}"
+                  Background="#334155"
+                  Foreground="#E2E8F0"
+                  CornerRadius="10"
+                  BorderThickness="0"
+                  Padding="14,10"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center" />
+        </Grid>
+        <TextBlock Text="{Binding Status}"
+                   FontSize="12"
+                   Foreground="#FBBF24"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

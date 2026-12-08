@@ -52,7 +52,7 @@
         "install",
         "-r",
         "--no-incremental",
-        "${workspaceFolder}/HabitShare.Android/bin/Release/net11.0-android/com.habitshare.app-Signed.apk"
+        "${workspaceFolder}/HabitShare.Android/bin/Release/net8.0-android34.0/com.habitshare.app-Signed.apk"
       ],
       "problemMatcher": []
     },
@@ -80,6 +80,66 @@
         "com.habitshare.app/crc64401e98319671b4b6.MainActivity"
       ],
       "problemMatcher": []
+    },
+    {
+      "label": "publish android apk",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/HabitShare.Android/HabitShare.Android.csproj",
+        "-f",
+        "net8.0-android34.0",
+        "-c",
+        "Release",
+        "-p:AndroidSdkDirectory=${env:LOCALAPPDATA}/Android/Sdk",
+        "-p:JavaSdkDirectory=${env:LOCALAPPDATA}/Android/jdk"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish windows exe",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/HabitShare.Desktop/HabitShare.Desktop.csproj",
+        "-f",
+        "net8.0-windows",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:IncludeNativeLibrariesForSelfExtract=true",
+        "-o",
+        "${workspaceFolder}/publish/win-x64"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish linux binary",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/HabitShare.Desktop/HabitShare.Desktop.csproj",
+        "-f",
+        "net8.0",
+        "-c",
+        "Release",
+        "-r",
+        "linux-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:IncludeNativeLibrariesForSelfExtract=true",
+        "-o",
+        "${workspaceFolder}/publish/linux-x64"
+      ],
+      "problemMatcher": "$msCompile"
     }
   ]
 }

@@ -4,6 +4,6 @@
              RequestedThemeVariant="Dark">
 
   <Application.Styles>
-    <Fluent2Theme />
+    <FluentTheme />
   </Application.Styles>
 </Application>

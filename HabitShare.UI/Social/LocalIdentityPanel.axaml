@@ -1,0 +1,420 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+             xmlns:core="using:HabitShare.Core"
+             xmlns:social="using:HabitShare.UI.Social"
+             x:Class="HabitShare.UI.Social.LocalIdentityPanel"
+             x:DataType="social:LocalIdentityViewModel">
+
+  <ScrollViewer MaxHeight="760" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="12">
+      <TextBlock Text="Local identity and friends"
+                 FontSize="18"
+                 FontWeight="Bold"
+                 Foreground="#F8FAFC" />
+      <TextBlock Text="Your identity and habits are stored on this device. Share signed invitation links directly; no account or directory is used."
+                 FontSize="12"
+                 Foreground="#94A3B8"
+                 TextWrapping="Wrap" />
+
+      <Border IsVisible="{Binding IsRecoveryPhraseVisible}"
+              Background="#451A03"
+              CornerRadius="10"
+              Padding="10">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Write down this recovery phrase now. Anyone who has it can control this identity. It will not be shown again after confirmation."
+                     FontSize="11"
+                     Foreground="#FDE68A"
+                     TextWrapping="Wrap" />
+          <TextBox Text="{Binding RecoveryPhrase}"
+                   IsReadOnly="True"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   MinHeight="64"
+                   Background="#1E293B"
+                   Foreground="#F8FAFC"
+                   BorderBrush="#92400E"
+                   CornerRadius="10"
+                   Padding="10,8" />
+          <Button Content="Copy recovery phrase"
+                  Click="OnCopyRecoveryPhrase"
+                  Background="#92400E"
+                  Foreground="#FEF3C7"
+                  CornerRadius="10"
+                  BorderThickness="0"
+                  Padding="12,8" />
+          <Button Content="I've written it down"
+                  Command="{Binding ConfirmRecoveryPhraseSavedCommand}"
+                  Background="#FBBF24"
+                  Foreground="#1F2937"
+                  FontWeight="Bold"
+                  CornerRadius="10"
+                  BorderThickness="0"
+                  Padding="12,8" />
+        </StackPanel>
+      </Border>
+
+      <TextBox Text="{Binding DisplayName}"
+               Watermark="Display name"
+               MaxLength="48"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Save display name"
+              Command="{Binding SaveDisplayNameCommand}"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+
+      <TextBlock Text="User ID (SHA-256 of the Ed25519 public key)"
+                 FontSize="11"
+                 Foreground="#94A3B8" />
+      <TextBox Text="{Binding UserId}"
+               IsReadOnly="True"
+               Background="#1E293B"
+               Foreground="#A7F3D0"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <TextBlock Text="Ed25519 public key (signs invitations and check-ins)"
+                 FontSize="11"
+                 Foreground="#94A3B8" />
+      <TextBox Text="{Binding PublicKey}"
+               IsReadOnly="True"
+               Background="#1E293B"
+               Foreground="#CBD5E1"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <TextBlock Text="Derived Nostr key (encrypted relay transport only)"
+                 FontSize="11"
+                 Foreground="#94A3B8" />
+      <TextBox Text="{Binding NostrPublicKey}"
+               IsReadOnly="True"
+               Background="#1E293B"
+               Foreground="#94A3B8"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+
+      <Button Content="Create signed invitation"
+              Command="{Binding CreateInvitationCommand}"
+              Background="#FBBF24"
+              Foreground="#1F2937"
+              FontWeight="Bold"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <TextBox Text="{Binding InvitationLink}"
+               Watermark="Your habitshare:// invite link"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Copy invitation"
+              Click="OnCopyInvitation"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <Image Source="{Binding InvitationQr}"
+             IsVisible="{Binding InvitationQr, Converter={x:Static converters:ObjectConverters.IsNotNull}}"
+             RenderOptions.BitmapInterpolationMode="None"
+             Width="280"
+             Height="280"
+             HorizontalAlignment="Center" />
+      <TextBlock Text="Your friend can scan this QR code or paste the link. The same link carries your identity, signature, and habit-sharing choice."
+                 FontSize="10"
+                 Foreground="#64748B"
+                 TextWrapping="Wrap" />
+
+      <TextBlock Text="Accept a friend's signed invitation"
+                 FontSize="13"
+                 FontWeight="SemiBold"
+                 Foreground="#F8FAFC" />
+      <Button Content="Scan QR code"
+              Command="{Binding OpenScannerCommand}"
+              Background="#0F766E"
+              Foreground="#CCFBF1"
+              FontWeight="SemiBold"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" />
+      <TextBox Text="{Binding InvitationToAccept}"
+               Watermark="Paste a habitshare://invite link (or a link scanned from a QR code)"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Verify invitation and create signed acceptance"
+              Command="{Binding AcceptInvitationCommand}"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <TextBox Text="{Binding AcceptancePackage}"
+               Watermark="Signed acceptance link"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Copy acceptance"
+              Click="OnCopyAcceptance"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <Image Source="{Binding AcceptanceQr}"
+             IsVisible="{Binding AcceptanceQr, Converter={x:Static converters:ObjectConverters.IsNotNull}}"
+             RenderOptions.BitmapInterpolationMode="None"
+             Width="280"
+             Height="280"
+             HorizontalAlignment="Center" />
+      <TextBox Text="{Binding AcceptanceToVerify}"
+               Watermark="Paste the signed acceptance you received"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Verify acceptance and add friend"
+              Command="{Binding VerifyAcceptanceCommand}"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+
+      <TextBlock Text="Encrypted identity backup"
+                 FontSize="13"
+                 FontWeight="SemiBold"
+                 Foreground="#F8FAFC" />
+      <TextBlock Text="Use a strong password with at least 12 characters. Anyone with both the backup and password can use this identity."
+                 FontSize="11"
+                 Foreground="#94A3B8"
+                 TextWrapping="Wrap" />
+      <TextBox Text="{Binding BackupPassword}"
+               Watermark="Backup password"
+               PasswordChar="*"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Create encrypted backup"
+              Command="{Binding ExportBackupCommand}"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <TextBox Text="{Binding BackupExport}"
+               Watermark="Encrypted backup"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Copy encrypted backup"
+              Click="OnCopyBackup"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <TextBox Text="{Binding RecoveryPhraseInput}"
+               Watermark="Restore using a 12- or 24-word BIP-39 phrase"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Restore from recovery phrase"
+              Command="{Binding RestoreFromRecoveryPhraseCommand}"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+      <TextBox Text="{Binding BackupToRestore}"
+               Watermark="Paste an encrypted identity backup"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               MinHeight="56"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <TextBox Text="{Binding RestorePassword}"
+               Watermark="Backup password"
+               PasswordChar="*"
+               Background="#1E293B"
+               Foreground="#F8FAFC"
+               BorderBrush="#475569"
+               CornerRadius="10"
+               Padding="10,8" />
+      <Button Content="Restore encrypted backup"
+              Command="{Binding RestoreBackupCommand}"
+              Background="#334155"
+              Foreground="#E2E8F0"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8" />
+
+      <TextBlock Text="Local contacts"
+                 FontSize="13"
+                 FontWeight="SemiBold"
+                 Foreground="#F8FAFC" />
+      <ItemsControl ItemsSource="{Binding Contacts}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="6" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="core:LocalFriendContact">
+            <Border Background="#1E293B" CornerRadius="10" Padding="10">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding DisplayName}"
+                           Foreground="#F8FAFC"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Fingerprint}"
+                           Foreground="#94A3B8"
+                           FontSize="10"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding StatusLabel}"
+                           Foreground="#A7F3D0"
+                           FontSize="10" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="Shared friend habits"
+                 FontSize="13"
+                 FontWeight="SemiBold"
+                 Foreground="#F8FAFC" />
+      <TextBlock Text="Habits shared by accepted friends arrive as signed, end-to-end encrypted snapshots. This device stores its own copy; no central HabitShare server is involved."
+                 FontSize="10"
+                 Foreground="#94A3B8"
+                 TextWrapping="Wrap" />
+      <Button Content="Sync friend habits now"
+              Command="{Binding SyncNowCommand}"
+              IsEnabled="{Binding !IsSyncing}"
+              Background="#0F766E"
+              Foreground="#CCFBF1"
+              FontWeight="SemiBold"
+              CornerRadius="10"
+              BorderThickness="0"
+              Padding="12,8"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" />
+      <TextBlock Text="{Binding SyncStatus}"
+                 FontSize="10"
+                 Foreground="#5EEAD4"
+                 TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding FriendHabitItems}"
+                    IsVisible="{Binding HasFriendHabits}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="social:FriendHabitItem">
+            <Border Background="#0F172A" CornerRadius="12" Padding="12">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Text="{Binding Name}"
+                               Foreground="#F8FAFC"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding OwnerName}"
+                               Foreground="#94A3B8"
+                               FontSize="10" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding StreakLabel}"
+                             Foreground="#FBBF24"
+                             FontSize="10"
+                             VerticalAlignment="Top" />
+                </Grid>
+                <TextBlock Text="{Binding Reason}"
+                           IsVisible="{Binding HasReason}"
+                           Foreground="#94A3B8"
+                           FontSize="10"
+                           TextWrapping="Wrap" />
+                <ProgressBar Minimum="0"
+                             Maximum="100"
+                             Value="{Binding CompletionRate}"
+                             Height="5"
+                             Background="#1E293B"
+                             Foreground="#34D399" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding ScheduleLabel}"
+                             Foreground="#64748B"
+                             FontSize="10" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding CompletionLabel}"
+                             Foreground="#34D399"
+                             FontSize="10" />
+                </Grid>
+                <TextBlock Text="{Binding UpdatedLabel}"
+                           Foreground="#475569"
+                           FontSize="9" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="No friend habits received yet. Accept a friend, then tap Sync friend habits now."
+                 IsVisible="{Binding !HasFriendHabits}"
+                 FontSize="10"
+                 Foreground="#64748B"
+                 TextWrapping="Wrap" />
+
+      <TextBlock Text="{Binding Status}"
+                 FontSize="11"
+                 Foreground="#FBBF24"
+                 TextWrapping="Wrap" />
+      <TextBlock Text="One invitation link shares your profile and habits. Relays store only opaque encrypted events; they are independent third parties. The PC app is a client/backup peer, never an account server."
+                 FontSize="10"
+                 Foreground="#94A3B8"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
+

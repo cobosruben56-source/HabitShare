@@ -1,9 +1,6 @@
 using Android.App;
 using Android.Runtime;
-using Avalonia;
-using Avalonia.Android;
 using HabitShare.Core;
-using HabitShare.UI;
 
 [assembly: UsesPermission(Android.Manifest.Permission.PostNotifications)]
 [assembly: UsesPermission(Android.Manifest.Permission.ReceiveBootCompleted)]
@@ -12,7 +9,7 @@ using HabitShare.UI;
 namespace HabitShare.Android;
 
 [Application]
-public class Application : AvaloniaAndroidApplication<App>
+public class Application : global::Android.App.Application
 {
     protected Application(nint javaReference, JniHandleOwnership transfer)
         : base(javaReference, transfer)
@@ -35,7 +32,4 @@ public class Application : AvaloniaAndroidApplication<App>
             global::Android.Util.Log.Warn("HabitShare", $"Could not restore reminders: {exception.Message}");
         }
     }
-
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
-        => base.CustomizeAppBuilder(builder).WithInterFont();
 }
