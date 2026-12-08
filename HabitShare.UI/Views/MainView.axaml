@@ -446,6 +446,19 @@
               </Grid>
             </StackPanel>
 
+            <Border Background="#0F172A" CornerRadius="12" Padding="12">
+              <StackPanel Spacing="4">
+                <CheckBox IsChecked="{Binding NewHabitShared}"
+                          Content="Share with accepted friends"
+                          Foreground="#E2E8F0"
+                          FontSize="13" />
+                <TextBlock Text="You keep this habit either way. Turn this off to keep it private and remove it from friends on the next sync."
+                           FontSize="10"
+                           Foreground="#64748B"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
             <TextBlock Text="{Binding FormMessage}"
                        IsVisible="{Binding FormMessage, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
                        FontSize="13"
@@ -775,6 +788,31 @@
                            FontSize="12"
                            Foreground="#34D399" />
               </StackPanel>
+            </Border>
+
+            <Border Background="#0F172A" CornerRadius="14" Padding="12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="Share with friends"
+                             FontSize="13"
+                             FontWeight="SemiBold"
+                             Foreground="#E2E8F0" />
+                  <TextBlock Text="{Binding SelectedHabit.ShareLabel}"
+                             FontSize="11"
+                             Foreground="#94A3B8"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="{Binding SelectedHabit.ShareToggleLabel}"
+                        Command="{Binding ToggleSelectedHabitSharingCommand}"
+                        Background="#334155"
+                        Foreground="#F8FAFC"
+                        FontSize="12"
+                        CornerRadius="10"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        VerticalAlignment="Center" />
+              </Grid>
             </Border>
 
             <Grid ColumnDefinitions="*,*,*">

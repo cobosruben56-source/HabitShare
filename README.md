@@ -4,17 +4,17 @@ HabitShare is an offline-first, mobile-focused habit tracker built with Avalonia
 
 ## Download
 
-[![Download for Android](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.0/HabitShare-2.0-android.apk)
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.0/HabitShare-2.0-win-x64.exe)
-[![Download for Linux](https://img.shields.io/badge/Download-Linux%20x64-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.0/HabitShare-2.0-linux-x64)
+[![Download for Android](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.1/HabitShare-2.1-android.apk)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.1/HabitShare-2.1-win-x64.exe)
+[![Download for Linux](https://img.shields.io/badge/Download-Linux%20x64-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.1/HabitShare-2.1-linux-x64)
 
 All three builds are self-contained and free of any account server.
 
-- **Android:** download `HabitShare-2.0-android.apk`, open it on the device and allow install from unknown apps if prompted.
-- **Windows:** download `HabitShare-2.0-win-x64.exe` and run it. To open `habitshare://` links, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
-- **Linux:** download `HabitShare-2.0-linux-x64`, then run `chmod +x HabitShare-2.0-linux-x64 && ./HabitShare-2.0-linux-x64`.
+- **Android:** download `HabitShare-2.1-android.apk`, open it on the device and allow install from unknown apps if prompted.
+- **Windows:** download `HabitShare-2.1-win-x64.exe` and run it. To open `habitshare://` links, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
+- **Linux:** download `HabitShare-2.1-linux-x64`, then run `chmod +x HabitShare-2.1-linux-x64 && ./HabitShare-2.1-linux-x64`.
 
-See the [v2.0 release](https://github.com/cobosruben56-source/HabitShare/releases/tag/v2.0) for SHA-256 hashes and release notes.
+See the [v2.1 release](https://github.com/cobosruben56-source/HabitShare/releases/tag/v2.1) for SHA-256 hashes and release notes.
 
 ## How the local-first design works
 
@@ -23,13 +23,14 @@ See the [v2.0 release](https://github.com/cobosruben56-source/HabitShare/release
 - **All data is local.** Habits, contacts, the identity file and received friend snapshots live in the app's local data directory. The network is only a sync layer.
 - **One signed link shares a profile and its habits.** An invitation contains the Ed25519 public key, Nostr public key, display name, habit-sharing choice and a random token, all signed with Ed25519. It is shared as a `habitshare://invite?data=...` link or a QR code. Accepting produces a signed `habitshare://accept?data=...` package; once the inviter verifies it, both sides have an authenticated contact and can sync.
 - **Habit sync is end-to-end encrypted.** Each accepted friend receives a snapshot of the sender's habits encrypted with NIP-44 (X25519/ChaCha20-Poly1305 with a secp256k1 ECDH-derived key) and signed with Ed25519. Snapshots are published to public Nostr relays as opaque events (kind `31415`) addressed to the friend. The receiver verifies the signature against the contact's Ed25519 key before merging.
-- **Merges are conflict-safe.** Newest `UpdatedAt` wins for habit fields; check-ins are unioned; notes merge with the newest edit winning per date; `DeletedAt` tombstones remove shared habits on both sides.
+- **Merges are conflict-safe.** Newest `UpdatedAt` wins for habit fields; check-ins are unioned; notes merge with the newest edit winning per date; `DeletedAt` tombstones remove shared habits on both sides. A habit marked private is sent as a bare tombstone — its name, reason, notes and check-ins are never transmitted — and a newer live copy restores it when sharing is turned back on.
 - **Manual fallback always works.** Invitations, acceptances and QR images can be exchanged by hand. No relay, LAN or account is required to pair.
 
 ## Features
 
 - Create, edit, archive and delete habits; set weekday schedules and up to three Android reminders.
 - Record check-ins, notes, streaks and progress locally while offline.
+- Share or keep any habit private with a per-habit toggle. Private habits stay on the device and are removed from friends on the next sync.
 - Create Identity, Show Seed Phrase and Scan QR Code screens (first-run setup gates sharing).
 - Ed25519 identity with a 12-word BIP-39 recovery phrase and a v3 identity/backup format.
 - AES-GCM identity backups with a PBKDF2 password-derived key.

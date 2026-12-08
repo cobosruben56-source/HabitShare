@@ -91,7 +91,7 @@ public sealed class HabitSyncService
                 SenderNostrPublicKey = _identity.NostrPublicKey,
                 SenderDisplayName = _identity.DisplayName,
                 GeneratedAt = DateTimeOffset.UtcNow,
-                Habits = ownHabits.Take(MaximumSnapshotHabits).Select(CloneHabit).ToList()
+                Habits = ownHabits.Take(MaximumSnapshotHabits).Select(ToSharedHabit).ToList()
             };
             var payloadBytes = JsonSerializer.SerializeToUtf8Bytes(payload, JsonOptions);
             var envelopeBytes = JsonSerializer.SerializeToUtf8Bytes(new ShareEnvelope
@@ -287,12 +287,43 @@ public sealed class HabitSyncService
             result.Notes[key] = value;
         }
 
-        if (current.DeletedAt is not null || incoming.DeletedAt is not null)
+        // A newer non-deleted copy resurrects a habit that was hidden or deleted.
+        // A tombstone only wins when it is at least as new as the live copy.
+        if (newer.DeletedAt is not null)
         {
-            result.DeletedAt = newer.DeletedAt ?? older.DeletedAt;
+            result.DeletedAt = newer.DeletedAt;
+        }
+        else if (older.DeletedAt is not null && older.UpdatedAt >= newer.UpdatedAt)
+        {
+            result.DeletedAt = older.DeletedAt;
+        }
+        else
+        {
+            result.DeletedAt = null;
         }
 
         return result;
+    }
+
+    private static Habit ToSharedHabit(Habit habit)
+    {
+        if (habit.ShareWithFriends || habit.DeletedAt is not null)
+        {
+            return CloneHabit(habit);
+        }
+
+        // Keep the habit locally, but tell friends only that it is gone. The
+        // name, reason, notes and check-ins are never sent. Re-sharing later
+        // sends a newer full copy, which resurrects it for them.
+        var hiddenAt = DateTimeOffset.UtcNow;
+        return new Habit
+        {
+            Id = habit.Id,
+            ShareWithFriends = false,
+            CreatedDate = habit.CreatedDate,
+            DeletedAt = hiddenAt,
+            UpdatedAt = hiddenAt
+        };
     }
 
     private static Habit CloneHabit(Habit habit)
@@ -305,6 +336,7 @@ public sealed class HabitSyncService
             ReminderTime = habit.ReminderTime,
             ReminderTimes = [.. habit.ReminderTimes],
             IsArchived = habit.IsArchived,
+            ShareWithFriends = habit.ShareWithFriends,
             CreatedDate = habit.CreatedDate,
             DeletedAt = habit.DeletedAt,
             UpdatedAt = habit.UpdatedAt,

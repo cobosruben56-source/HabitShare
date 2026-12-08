@@ -20,6 +20,8 @@ Invitations and acceptances are signed locally with Ed25519 and exchanged direct
 
 One signed invitation link carries the inviter's public keys, display name and habit-sharing choice. Accepting it and returning the signed acceptance completes pairing. Only accepted contacts receive habit snapshots, and incoming snapshots are checked against the contact's Ed25519 signature before being merged.
 
+Each habit has a sharing toggle. A habit marked private stays on the user's device and is not shown to friends; the next sync sends a signed removal marker so friends stop seeing any earlier shared copy. The habit and its full history remain available to the user.
+
 ## Synchronization and third parties
 
 Habit snapshots are encrypted end-to-end with NIP-44 and published as opaque signed events to public Nostr relays. Relays are independent third parties; they may be unreliable, may retain events indefinitely and can observe connection metadata such as IP addresses and timing. They cannot read habit contents without the derived conversation key. HabitShare does not operate, control or fund any relay.

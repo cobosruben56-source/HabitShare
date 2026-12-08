@@ -31,6 +31,13 @@ public sealed class Habit
     /// <summary>Archived habits keep their history but leave the main list.</summary>
     public bool IsArchived { get; set; }
 
+    /// <summary>
+    /// Whether accepted friends can see this habit and its progress. Habits are
+    /// shared by default; turn this off to keep the habit only on this device.
+    /// Turning it off also removes the habit from friends on the next sync.
+    /// </summary>
+    public bool ShareWithFriends { get; set; } = true;
+
     /// <summary>The first day the habit existed, in <c>yyyy-MM-dd</c> format.</summary>
     public string CreatedDate { get; set; } = string.Empty;
 

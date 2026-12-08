@@ -50,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string formSubtitle = "What do you want to show up for?";
     [ObservableProperty] private string newHabitName = string.Empty;
     [ObservableProperty] private string newHabitReason = string.Empty;
+    [ObservableProperty] private bool newHabitShared = true;
     [ObservableProperty] private string formScheduleSummary = "Every day";
     [ObservableProperty] private ReminderOption? selectedReminder1;
     [ObservableProperty] private ReminderOption? selectedReminder2;
@@ -401,6 +402,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         NewHabitName = string.Empty;
         NewHabitReason = string.Empty;
+        NewHabitShared = true;
         FormMessage = null;
         SetScheduleMask(HabitService.EveryDayMask);
         ResetReminderSlots();
@@ -502,6 +504,7 @@ public sealed partial class MainViewModel : ObservableObject
         FormSubtitle = "Adjust the plan, not the ambition.";
         NewHabitName = habit.Name;
         NewHabitReason = habit.Reason;
+        NewHabitShared = habit.ShareWithFriends;
         FormMessage = null;
         SetScheduleMask(habit.ScheduleMask);
         SetReminderSlots(HabitService.GetReminderTimes(habit));
@@ -559,6 +562,7 @@ public sealed partial class MainViewModel : ObservableObject
                 Reason = reason,
                 ScheduleMask = mask,
                 ReminderTimes = reminders,
+                ShareWithFriends = NewHabitShared,
                 CreatedDate = HabitService.FormatDate(Today),
                 UpdatedAt = DateTimeOffset.UtcNow
             };
@@ -579,6 +583,7 @@ public sealed partial class MainViewModel : ObservableObject
         edited.ScheduleMask = mask;
         edited.ReminderTimes = reminders;
         edited.ReminderTime = null;
+        edited.ShareWithFriends = NewHabitShared;
         edited.UpdatedAt = DateTimeOffset.UtcNow;
         PersistHabits();
 
@@ -660,6 +665,31 @@ public sealed partial class MainViewModel : ObservableObject
         PersistHabits();
         SelectedDayNote = HabitService.GetNote(SelectedHabit.Habit, _selectedDate) ?? string.Empty;
         DetailMessage = string.IsNullOrWhiteSpace(SelectedDayNote) ? "Note cleared." : "Note saved.";
+    }
+
+    [RelayCommand]
+    private void ToggleSelectedHabitSharing()
+    {
+        if (SelectedHabit is null)
+        {
+            return;
+        }
+
+        var habit = SelectedHabit.Habit;
+        habit.ShareWithFriends = !habit.ShareWithFriends;
+        habit.UpdatedAt = DateTimeOffset.UtcNow;
+        PersistHabits();
+        SelectedHabit.Refresh();
+        DetailMessage = habit.ShareWithFriends
+            ? "Shared with friends again."
+            : "Private now. Friends will stop seeing it on the next sync.";
+        ShowStatus(habit.ShareWithFriends
+            ? $"{habit.Name} is shared with accepted friends again."
+            : $"{habit.Name} is private and stays only on this device.");
+        if (LocalIdentity.HasIdentity)
+        {
+            _ = LocalIdentity.SyncAsync();
+        }
     }
 
     [RelayCommand]
