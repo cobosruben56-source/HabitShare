@@ -2,6 +2,20 @@
 
 HabitShare is an offline-first, mobile-focused habit tracker built with Avalonia. Habits, identity, contacts and friend snapshots are stored locally as JSON. There is no account, no Google integration, no Supabase/Firebase, and no HabitShare-operated server.
 
+## Download
+
+[![Download for Android](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.0/HabitShare-2.0-android.apk)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.0/HabitShare-2.0-win-x64.exe)
+[![Download for Linux](https://img.shields.io/badge/Download-Linux%20x64-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.0/HabitShare-2.0-linux-x64)
+
+All three builds are self-contained and free of any account server.
+
+- **Android:** download `HabitShare-2.0-android.apk`, open it on the device and allow install from unknown apps if prompted.
+- **Windows:** download `HabitShare-2.0-win-x64.exe` and run it. To open `habitshare://` links, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
+- **Linux:** download `HabitShare-2.0-linux-x64`, then run `chmod +x HabitShare-2.0-linux-x64 && ./HabitShare-2.0-linux-x64`.
+
+See the [v2.0 release](https://github.com/cobosruben56-source/HabitShare/releases/tag/v2.0) for SHA-256 hashes and release notes.
+
 ## How the local-first design works
 
 - **Identity is created on the device.** On first use the app generates a 12-word BIP-39 recovery phrase and derives an Ed25519 key pair from it. The user ID is the lowercase SHA-256 hash of the 32-byte Ed25519 public key.
