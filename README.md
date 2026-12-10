@@ -4,17 +4,17 @@ HabitShare is an offline-first, mobile-focused habit tracker built with Avalonia
 
 ## Download
 
-[![Download for Android](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.2/HabitShare-2.2-android.apk)
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.2/HabitShare-2.2-win-x64.exe)
-[![Download for Linux](https://img.shields.io/badge/Download-Linux%20x64-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.2/HabitShare-2.2-linux-x64)
+[![Download for Android](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.3/HabitShare-2.3-android.apk)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.3/HabitShare-2.3-win-x64.exe)
+[![Download for Linux](https://img.shields.io/badge/Download-Linux%20x64-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/cobosruben56-source/HabitShare/releases/download/v2.3/HabitShare-2.3-linux-x64)
 
 All three builds are self-contained and free of any account server.
 
-- **Android:** download `HabitShare-2.2-android.apk`, open it on the device and allow install from unknown apps if prompted.
-- **Windows:** download `HabitShare-2.2-win-x64.exe` and run it. To open `habitshare://` links, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
-- **Linux:** download `HabitShare-2.2-linux-x64`, then run `chmod +x HabitShare-2.2-linux-x64 && ./HabitShare-2.2-linux-x64`.
+- **Android:** download `HabitShare-2.3-android.apk`, open it on the device and allow install from unknown apps if prompted.
+- **Windows:** download `HabitShare-2.3-win-x64.exe` and run it. To open `habitshare://` links, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
+- **Linux:** download `HabitShare-2.3-linux-x64`, then run `chmod +x HabitShare-2.3-linux-x64 && ./HabitShare-2.3-linux-x64`.
 
-See the [v2.2 release](https://github.com/cobosruben56-source/HabitShare/releases/tag/v2.2) for SHA-256 hashes and release notes.
+See the [v2.3 release](https://github.com/cobosruben56-source/HabitShare/releases/tag/v2.3) for SHA-256 hashes and release notes.
 
 ## How the local-first design works
 
@@ -30,6 +30,7 @@ See the [v2.2 release](https://github.com/cobosruben56-source/HabitShare/release
 
 - Create, edit, archive and delete habits; set weekday schedules and up to three Android reminders.
 - Record check-ins, notes, streaks and progress locally while offline.
+- See a success rate for every month in a habit's history, plus the current month's rate based only on scheduled days that have already passed.
 - Check-ins are only allowed on days a habit is scheduled for. Rest days show as read-only and the Mark done action is hidden, so unscheduled days can never count as done.
 - Share or keep any habit private with a per-habit toggle. Private habits stay on the device and are removed from friends on the next sync.
 - Create Identity, Show Seed Phrase and Scan QR Code screens (first-run setup gates sharing).

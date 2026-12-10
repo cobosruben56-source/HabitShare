@@ -27,6 +27,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ObservableCollection<HeatmapWeek> HeatmapWeeks { get; } = [];
 
+    public ObservableCollection<MonthlySuccessItem> MonthlyRates { get; } = [];
+
     public LocalIdentityViewModel LocalIdentity { get; }
 
     [ObservableProperty] private string todayLabel = string.Empty;
@@ -70,6 +72,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string selectedDayActionLabel = "Mark done";
     [ObservableProperty] private bool canToggleSelectedDay;
     [ObservableProperty] private bool canCheckSelectedDay;
+    [ObservableProperty] private bool hasMonthlyRates;
+    [ObservableProperty] private bool hasNoMonthlyRates = true;
     [ObservableProperty] private string selectedDayNote = string.Empty;
     [ObservableProperty] private string? detailMessage;
 
@@ -196,6 +200,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 SelectedHabit.Refresh();
                 RebuildHeatmap();
+                RebuildMonthlyRates();
             }
         }
 
@@ -240,6 +245,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsDetailOpen = true;
         IsArchiveListOpen = false;
         RebuildHeatmap();
+        RebuildMonthlyRates();
         RefreshSelectedDay();
     }
 
@@ -248,6 +254,7 @@ public sealed partial class MainViewModel : ObservableObject
         _selectedDate = date > Today ? Today : date;
         DetailMessage = null;
         RebuildHeatmap();
+        RebuildMonthlyRates();
         RefreshSelectedDay();
     }
 
@@ -370,6 +377,26 @@ public sealed partial class MainViewModel : ObservableObject
 
             HeatmapWeeks.Add(week);
         }
+    }
+
+    private void RebuildMonthlyRates()
+    {
+        MonthlyRates.Clear();
+        if (SelectedHabit is null)
+        {
+            HasMonthlyRates = false;
+            HasNoMonthlyRates = true;
+            return;
+        }
+
+        var currentMonth = new DateOnly(Today.Year, Today.Month, 1);
+        foreach (var month in HabitService.GetMonthlySuccessRates(SelectedHabit.Habit))
+        {
+            MonthlyRates.Add(new MonthlySuccessItem(month, month.MonthStart == currentMonth));
+        }
+
+        HasMonthlyRates = MonthlyRates.Count > 0;
+        HasNoMonthlyRates = !HasMonthlyRates;
     }
 
     private void PersistAndRefresh()
@@ -605,6 +632,7 @@ public sealed partial class MainViewModel : ObservableObject
             _selectedDate = Today;
             IsDetailOpen = true;
             RebuildHeatmap();
+            RebuildMonthlyRates();
             RefreshSelectedDay();
         }
 

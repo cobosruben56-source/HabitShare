@@ -433,6 +433,65 @@ public static class HabitService
         return scheduled == 0 ? 0 : (int)Math.Round(done * 100.0 / scheduled);
     }
 
+    /// <summary>
+    /// Success rate for each month, oldest first, capped at the most recent
+    /// <paramref name="maxMonths"/> months. Months before the habit existed are
+    /// omitted; the current month only counts days up to today.
+    /// </summary>
+    public static IReadOnlyList<MonthlySuccess> GetMonthlySuccessRates(
+        Habit habit,
+        int maxMonths = 12,
+        DateOnly? asOf = null)
+    {
+        var today = asOf ?? Today;
+        if (maxMonths < 1)
+        {
+            maxMonths = 1;
+        }
+
+        var currentMonth = new DateOnly(today.Year, today.Month, 1);
+        var created = TryParseDate(habit.CreatedDate, out var parsedCreated) ? parsedCreated : today;
+        var createdMonth = new DateOnly(created.Year, created.Month, 1);
+
+        var months = new List<MonthlySuccess>();
+        for (var offset = maxMonths - 1; offset >= 0; offset--)
+        {
+            var monthStart = currentMonth.AddMonths(-offset);
+            if (monthStart < createdMonth)
+            {
+                continue;
+            }
+
+            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+            var start = monthStart < created ? created : monthStart;
+            var end = monthEnd > today ? today : monthEnd;
+            if (start > end)
+            {
+                continue;
+            }
+
+            var scheduled = 0;
+            var done = 0;
+            for (var date = start; date <= end; date = date.AddDays(1))
+            {
+                if (!IsScheduledOn(habit, date))
+                {
+                    continue;
+                }
+
+                scheduled++;
+                if (IsCompletedOn(habit, date))
+                {
+                    done++;
+                }
+            }
+
+            months.Add(new MonthlySuccess(monthStart, done, scheduled));
+        }
+
+        return months;
+    }
+
     /// <summary>Check-ins completed out of the days scheduled for the current week.</summary>
     public static (int Done, int Target) GetWeekProgress(Habit habit, DateOnly? asOf = null)
     {

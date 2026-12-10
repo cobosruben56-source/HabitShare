@@ -209,6 +209,17 @@ static void ShowDetails(List<Habit> habits, IHabitStore store)
     Console.WriteLine($"Schedule: {HabitService.GetScheduleLabel(habit)} · Reminders: {HabitService.GetReminderLabel(habit)}");
     Console.WriteLine($"Streak: {HabitService.GetStreak(habit)} · Best: {HabitService.GetBestStreak(habit)} · Check-ins: {HabitService.GetTotalCheckIns(habit)} · 30 days: {HabitService.GetCompletionRate(habit)}%");
 
+    var monthly = HabitService.GetMonthlySuccessRates(habit);
+    if (monthly.Count > 0)
+    {
+        Console.WriteLine("Monthly success:");
+        foreach (var month in monthly)
+        {
+            var rate = month.HasData ? $"{month.Rate}% ({month.Done}/{month.Scheduled})" : "no scheduled days yet";
+            Console.WriteLine($"  {month.Label}: {rate}");
+        }
+    }
+
     var today = HabitService.Today;
     Console.Write("Last 14 days: ");
     for (var offset = 13; offset >= 0; offset--)
