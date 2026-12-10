@@ -246,13 +246,14 @@ public static class HabitService
     public static bool IsCompletedToday(Habit habit) => IsCompletedOn(habit, Today);
 
     /// <summary>
-    /// Records a check-in. Future dates are rejected, and a duplicate check-in
-    /// returns false. Pass a note to store a journal entry alongside it.
+    /// Records a check-in. Future dates and days the habit is not scheduled for
+    /// are rejected, and a duplicate check-in returns false. Pass a note to
+    /// store a journal entry alongside it.
     /// </summary>
     public static bool CheckIn(Habit habit, DateOnly? date = null, string? note = null)
     {
         var day = date ?? Today;
-        if (day > Today)
+        if (day > Today || !IsScheduledOn(habit, day))
         {
             return false;
         }

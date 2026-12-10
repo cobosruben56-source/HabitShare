@@ -70,6 +70,9 @@ public sealed partial class HabitItemViewModel : ObservableObject
 
     public string ShareToggleLabel => IsSharedWithFriends ? "Make private" : "Share with friends";
 
+    /// <summary>Only habits scheduled for today can be marked done from the list.</summary>
+    public bool CanCheckInToday => IsCompletedToday || HabitService.IsScheduledOn(Habit, HabitService.Today);
+
     public string StreakLabel => Streak == 1 ? "1 day" : $"{Streak} days";
 
     public string MetaLabel => HasReminder
@@ -78,7 +81,7 @@ public sealed partial class HabitItemViewModel : ObservableObject
 
     public string CheckInLabel => IsCompletedToday
         ? "✓ Done today"
-        : IsDueToday ? "Check in" : "Log a check-in";
+        : IsDueToday ? "Check in" : "Rest day";
 
     public string StatusLabel => IsCompletedToday
         ? "Done today"
@@ -123,6 +126,7 @@ public sealed partial class HabitItemViewModel : ObservableObject
         OnPropertyChanged(nameof(IsSharedWithFriends));
         OnPropertyChanged(nameof(ShareLabel));
         OnPropertyChanged(nameof(ShareToggleLabel));
+        OnPropertyChanged(nameof(CanCheckInToday));
         OnPropertyChanged(nameof(StreakLabel));
         OnPropertyChanged(nameof(MetaLabel));
         OnPropertyChanged(nameof(CheckInLabel));

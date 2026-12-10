@@ -69,6 +69,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string selectedDayStatus = string.Empty;
     [ObservableProperty] private string selectedDayActionLabel = "Mark done";
     [ObservableProperty] private bool canToggleSelectedDay;
+    [ObservableProperty] private bool canCheckSelectedDay;
     [ObservableProperty] private string selectedDayNote = string.Empty;
     [ObservableProperty] private string? detailMessage;
 
@@ -219,12 +220,16 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (!HabitService.IsScheduledOn(habit, Today))
+        {
+            ShowStatus($"{habit.Name} isn't scheduled today, so it can't be marked done.");
+            return;
+        }
+
         HabitService.CheckIn(habit);
         PersistAndRefresh();
         var streak = HabitService.GetStreak(habit);
-        ShowStatus(HabitService.IsScheduledOn(habit, Today)
-            ? $"Nice work! {habit.Name} is at a {streak}-day streak."
-            : $"Logged a rest-day check-in for {habit.Name}.");
+        ShowStatus($"Nice work! {habit.Name} is at a {streak}-day streak.");
     }
 
     private void OnOpenDetails(HabitItemViewModel item)
@@ -268,9 +273,10 @@ public sealed partial class MainViewModel : ObservableObject
             ? "Before the habit started"
             : done
                 ? scheduled ? "Scheduled day · done" : "Rest day · logged"
-                : scheduled ? "Scheduled day · not done" : "Rest day";
+                : scheduled ? "Scheduled day · not done" : "Rest day · not scheduled";
         SelectedDayActionLabel = done ? "Undo this day" : "Mark done";
         CanToggleSelectedDay = _selectedDate <= Today && !beforeStart;
+        CanCheckSelectedDay = CanToggleSelectedDay && (scheduled || done);
 
         if (reloadNote)
         {
@@ -626,6 +632,12 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
         var wasDone = HabitService.IsCompletedOn(habit, _selectedDate);
+        if (!wasDone && !HabitService.IsScheduledOn(habit, _selectedDate))
+        {
+            DetailMessage = "This day isn't scheduled for this habit, so it can't be marked done.";
+            return;
+        }
+
         if (wasDone)
         {
             HabitService.UndoCheckIn(habit, _selectedDate);

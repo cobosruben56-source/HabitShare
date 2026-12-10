@@ -176,6 +176,12 @@ static void CheckIn(List<Habit> habits, IHabitStore store)
         return;
     }
 
+    if (!HabitService.IsScheduledOn(habit, HabitService.Today))
+    {
+        Console.WriteLine($"\"{habit.Name}\" isn't scheduled today, so it can't be marked done.");
+        return;
+    }
+
     HabitService.CheckIn(habit);
     store.Save(habits);
     Console.WriteLine($"Nice work! \"{habit.Name}\" is now at a {HabitService.GetStreak(habit)}-day streak.");
@@ -235,6 +241,12 @@ static void ShowDetails(List<Habit> habits, IHabitStore store)
     if (selected > today)
     {
         Console.WriteLine("Future days can't be checked in yet.");
+        return;
+    }
+
+    if (!HabitService.IsCompletedOn(habit, selected) && !HabitService.IsScheduledOn(habit, selected))
+    {
+        Console.WriteLine($"{HabitService.FormatDate(selected)} isn't scheduled for this habit, so it can't be marked done.");
         return;
     }
 
