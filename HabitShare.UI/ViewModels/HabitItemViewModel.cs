@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HabitShare.Core;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.UI.ViewModels;
 
@@ -45,7 +46,7 @@ public sealed partial class HabitItemViewModel : ObservableObject
     public bool HasReminder => HabitService.HasReminders(Habit);
 
     public string ReminderLine => HasReminder
-        ? $"{(HabitService.GetReminderTimes(Habit).Count == 1 ? "Reminder" : "Reminders")} · {ReminderLabel}"
+        ? $"{Localizer.Instance.T(HabitService.GetReminderTimes(Habit).Count == 1 ? "ReminderSingular" : "ReminderPlural")} · {ReminderLabel}"
         : string.Empty;
 
     public bool IsDueToday => HabitService.IsScheduledOn(Habit, HabitService.Today);
@@ -64,28 +65,33 @@ public sealed partial class HabitItemViewModel : ObservableObject
 
     public bool IsSharedWithFriends => Habit.ShareWithFriends;
 
-    public string ShareLabel => IsSharedWithFriends
-        ? "Shared with accepted friends"
-        : "Private — kept only on this device";
+    public string ShareLabel => Localizer.Instance.T(IsSharedWithFriends
+        ? "SharedWithFriends"
+        : "PrivateOnDevice");
 
-    public string ShareToggleLabel => IsSharedWithFriends ? "Make private" : "Share with friends";
+    public string ShareToggleLabel => Localizer.Instance.T(IsSharedWithFriends ? "MakePrivate" : "ShareWithFriends");
 
     /// <summary>Only habits scheduled for today can be marked done from the list.</summary>
     public bool CanCheckInToday => IsCompletedToday || HabitService.IsScheduledOn(Habit, HabitService.Today);
 
-    public string StreakLabel => Streak == 1 ? "1 day" : $"{Streak} days";
+    public string StreakLabel => Streak == 1
+        ? Localizer.Instance.T("StreakOneDay")
+        : Localizer.Instance.T("StreakDays", Streak);
 
-    public string MetaLabel => HasReminder
-        ? $"{ScheduleLabel} · {ReminderLabel} · best {BestStreak} · {TotalCheckIns} check-ins"
-        : $"{ScheduleLabel} · best {BestStreak} · {TotalCheckIns} check-ins";
+    public string MetaLabel => Localizer.Instance.T(
+        HasReminder ? "MetaWithReminder" : "Meta",
+        ScheduleLabel,
+        ReminderLabel,
+        BestStreak,
+        TotalCheckIns);
 
-    public string CheckInLabel => IsCompletedToday
-        ? "✓ Done today"
-        : IsDueToday ? "Check in" : "Rest day";
+    public string CheckInLabel => Localizer.Instance.T(IsCompletedToday
+        ? "CheckInDoneToday"
+        : IsDueToday ? "CheckInAction" : "RestDayLabel");
 
-    public string StatusLabel => IsCompletedToday
-        ? "Done today"
-        : IsDueToday ? "Due today" : "Rest day";
+    public string StatusLabel => Localizer.Instance.T(IsCompletedToday
+        ? "StatusDoneToday"
+        : IsDueToday ? "StatusDueToday" : "RestDayLabel");
 
     public string StatusColor => IsCompletedToday
         ? "#34D399"
@@ -104,7 +110,7 @@ public sealed partial class HabitItemViewModel : ObservableObject
         get
         {
             var (done, target) = HabitService.GetWeekProgress(Habit);
-            return $"{done}/{target} this week";
+            return Localizer.Instance.T("WeekProgress", done, target);
         }
     }
 

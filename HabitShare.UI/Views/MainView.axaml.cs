@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using HabitShare.Core.Localization;
 using HabitShare.UI.ViewModels;
 
 namespace HabitShare.UI.Views;
@@ -20,10 +21,11 @@ public partial class MainView : UserControl
             return;
         }
 
+        var localizer = Localizer.Instance;
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null)
         {
-            viewModel.ShareStatus = "Clipboard is not available on this device.";
+            viewModel.ShareStatus = localizer.T("ClipboardUnavailable");
             return;
         }
 
@@ -34,66 +36,67 @@ public partial class MainView : UserControl
         }
         catch (Exception exception)
         {
-            viewModel.ShareStatus = $"Couldn't copy: {exception.Message}";
+            viewModel.ShareStatus = localizer.T("CopyFailed", exception.Message);
         }
     }
 
     private async void OnCopyIdentityInvitation(object? sender, RoutedEventArgs e)
         => await CopyIdentityTextAsync(
             viewModel => viewModel.LocalIdentity.InvitationLink,
-            "Invitation copied.",
-            "Identity invitation");
+            "InvitationCopied",
+            "IdentityInvitationLabel");
 
     private async void OnCopyIdentityAcceptance(object? sender, RoutedEventArgs e)
         => await CopyIdentityTextAsync(
             viewModel => viewModel.LocalIdentity.AcceptancePackage,
-            "Acceptance copied.",
-            "Identity acceptance");
+            "AcceptanceCopied",
+            "IdentityAcceptanceLabel");
 
     private async void OnCopyIdentityBackup(object? sender, RoutedEventArgs e)
         => await CopyIdentityTextAsync(
             viewModel => viewModel.LocalIdentity.BackupExport,
-            "Encrypted backup copied.",
-            "Encrypted backup");
+            "BackupCopied",
+            "EncryptedBackupLabel");
 
     private async void OnCopyIdentityRecoveryPhrase(object? sender, RoutedEventArgs e)
         => await CopyIdentityTextAsync(
             viewModel => viewModel.LocalIdentity.RecoveryPhrase,
-            "Recovery phrase copied. Treat clipboard contents as a secret.",
-            "Recovery phrase");
+            "RecoveryPhraseCopied",
+            "RecoveryPhraseLabel");
 
     private async Task CopyIdentityTextAsync(
         Func<MainViewModel, string> getText,
-        string successMessage,
-        string label)
+        string successKey,
+        string labelKey)
     {
         if (DataContext is not MainViewModel viewModel)
         {
             return;
         }
 
+        var localizer = Localizer.Instance;
         var text = getText(viewModel);
         if (string.IsNullOrWhiteSpace(text))
         {
-            viewModel.LocalIdentity.Status = $"Create the {label.ToLowerInvariant()} first.";
+            viewModel.LocalIdentity.Status = localizer.T("CreateFirst", localizer.T(labelKey));
             return;
         }
 
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null)
         {
-            viewModel.LocalIdentity.Status = "Clipboard is not available on this device.";
+            viewModel.LocalIdentity.Status = localizer.T("ClipboardUnavailable");
             return;
         }
 
         try
         {
             await clipboard.SetTextAsync(text);
-            viewModel.LocalIdentity.Status = successMessage;
+            viewModel.LocalIdentity.Status = localizer.T(successKey);
         }
         catch (Exception exception)
         {
-            viewModel.LocalIdentity.Status = $"Couldn't copy: {exception.Message}";
+            viewModel.LocalIdentity.Status = localizer.T("CopyFailed", exception.Message);
         }
     }
 }

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.UI.ViewModels;
 
@@ -9,17 +10,16 @@ public sealed partial class WeekdayOption : ObservableObject
     public WeekdayOption(int index)
     {
         Index = index;
-        Label = HabitShare.Core.HabitService.WeekdayShortName(index)[..2];
-        FullName = index switch
-        {
-            0 => "Monday",
-            1 => "Tuesday",
-            2 => "Wednesday",
-            3 => "Thursday",
-            4 => "Friday",
-            5 => "Saturday",
-            _ => "Sunday"
-        };
+        var localizer = Localizer.Instance;
+        var day = index == 6 ? DayOfWeek.Sunday : (DayOfWeek)(index + 1);
+        var shortName = HabitShare.Core.HabitService.WeekdayShortName(index);
+        Label = shortName.Length == 0
+            ? shortName
+            : char.ToUpper(shortName[0], localizer.Culture) + shortName[1..Math.Min(2, shortName.Length)];
+        var fullName = localizer.Culture.DateTimeFormat.GetDayName(day);
+        FullName = fullName.Length == 0
+            ? fullName
+            : char.ToUpper(fullName[0], localizer.Culture) + fullName[1..];
         Bit = 1 << index;
     }
 

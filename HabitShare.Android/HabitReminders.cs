@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content;
 using Android.OS;
 using HabitShare.Core;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.Android;
 
@@ -26,9 +27,12 @@ public static class HabitReminders
         }
 
 #pragma warning disable CA1416 // The API level check above guarantees Android 8+.
-        var channel = new NotificationChannel(ChannelId, "Habit reminders", NotificationImportance.Default)
+        var channel = new NotificationChannel(
+            ChannelId,
+            Localizer.Instance.T("ReminderChannelName"),
+            NotificationImportance.Default)
         {
-            Description = "Daily nudges for the habits you want to keep."
+            Description = Localizer.Instance.T("ReminderChannelDescription")
         };
 
         manager.CreateNotificationChannel(channel);
@@ -182,7 +186,7 @@ public static class HabitReminders
 #pragma warning restore CA1422, CA1416
 
             var text = string.IsNullOrWhiteSpace(habit.Reason)
-                ? "A small step today keeps the streak alive."
+                ? Localizer.Instance.T("ReminderNotificationText")
                 : habit.Reason;
 
             var notificationKey = reminderTime is null
@@ -190,7 +194,7 @@ public static class HabitReminders
                 : ReminderKey(habit.Id, reminderTime);
 
             builder
-                .SetContentTitle($"Time for {habit.Name}")
+                .SetContentTitle(Localizer.Instance.T("ReminderNotificationTitle", habit.Name))
                 .SetContentText(text)
                 .SetSmallIcon(global::Android.Resource.Drawable.IcDialogInfo)
                 .SetContentIntent(contentIntent)

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:HabitShare.UI.Localization"
              xmlns:social="using:HabitShare.UI.Social"
              x:Class="HabitShare.UI.Social.QrScannerView"
              x:DataType="social:LocalIdentityViewModel">
@@ -17,7 +18,7 @@
             VerticalAlignment="Center">
       <StackPanel Spacing="14">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Scan QR code"
+          <TextBlock Text="{loc:Tr ScanQr}"
                      FontSize="24"
                      FontWeight="Bold"
                      Foreground="#F8FAFC" />
@@ -32,12 +33,12 @@
                   Width="40"
                   Height="40" />
         </Grid>
-        <TextBlock Text="Choose a photo or screenshot of a HabitShare QR code. The signed link is verified before any friend or habit is added."
+        <TextBlock Text="{loc:Tr QrIntro}"
                    FontSize="12"
                    Foreground="#94A3B8"
                    TextWrapping="Wrap" />
 
-        <Button Content="Choose QR image"
+        <Button Content="{loc:Tr ChooseQrImage}"
                 Click="OnChooseQrImage"
                 Background="#FBBF24"
                 Foreground="#1F2937"
@@ -48,7 +49,7 @@
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" />
 
-        <TextBlock Text="Or paste the link"
+        <TextBlock Text="{loc:Tr OrPasteLink}"
                    FontSize="12"
                    Foreground="#CBD5E1" />
         <TextBox Text="{Binding ScannedLink}"
@@ -63,7 +64,7 @@
                  Padding="10,8" />
         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
           <Button Grid.Column="0"
-                  Content="Use link"
+                  Content="{loc:Tr UseLink}"
                   Command="{Binding UseScannedLinkCommand}"
                   Background="#334155"
                   Foreground="#E2E8F0"
@@ -73,7 +74,7 @@
                   HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Center" />
           <Button Grid.Column="1"
-                  Content="Close"
+                  Content="{loc:Tr Close}"
                   Command="{Binding CloseScannerCommand}"
                   Background="#334155"
                   Foreground="#E2E8F0"

@@ -3,6 +3,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HabitShare.Core;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.UI.Social;
 
@@ -58,7 +59,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             {
                 HasIdentity = false;
                 IsSetupVisible = true;
-                Status = "Create your local identity to begin. No account server is involved.";
+                Status = Localizer.Instance.T("IdentityNoServerPrompt");
                 if (InvitationLaunchStore.TakePending() is { } pendingBeforeSetup)
                 {
                     HandleInvitationLink(pendingBeforeSetup);
@@ -75,7 +76,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            Status = $"Could not load the local identity: {exception.Message}";
+            Status = Localizer.Instance.T("IdentityLoadFailed", exception.Message);
         }
     }
 
@@ -91,12 +92,12 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             RequiresRecoveryPhraseConfirmation = true;
             IsSetupVisible = true;
             HasIdentity = true;
-            Status = "Identity created. Write down the recovery phrase, then confirm it.";
+            Status = Localizer.Instance.T("IdentityCreated");
             IdentityCreated?.Invoke();
         }
         catch (Exception exception)
         {
-            Status = $"Could not create the local identity: {exception.Message}";
+            Status = Localizer.Instance.T("IdentityCreateFailed", exception.Message);
         }
     }
 
@@ -105,7 +106,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
     {
         if (!HasIdentity)
         {
-            Status = "Create your local identity first.";
+            Status = Localizer.Instance.T("IdentityNeedsCreate");
             return;
         }
 
@@ -113,11 +114,11 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         {
             var identity = _identityStore.UpdateDisplayName(DisplayName);
             ApplyIdentity(identity);
-            Status = "Local display name saved.";
+            Status = Localizer.Instance.T("DisplayNameSaved");
         }
         catch (Exception exception)
         {
-            Status = $"Could not save the display name: {exception.Message}";
+            Status = Localizer.Instance.T("DisplayNameSaveFailed", exception.Message);
         }
     }
 
@@ -134,11 +135,11 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             _invitationService = EnsureInvitationService();
             InvitationLink = _invitationService.CreateInvitationLink(DisplayName);
             InvitationQr = QrCodeImage.Create(InvitationLink);
-            Status = "Signed invitation created. Share the link or QR code with your friend.";
+            Status = Localizer.Instance.T("InviteCreated");
         }
         catch (Exception exception)
         {
-            Status = $"Could not create an invitation: {exception.Message}";
+            Status = Localizer.Instance.T("InviteCreateFailed", exception.Message);
         }
     }
 
@@ -156,12 +157,12 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             AcceptancePackage = _invitationService.CreateAcceptancePackage(InvitationToAccept, DisplayName);
             AcceptanceQr = QrCodeImage.Create(AcceptancePackage);
             RefreshContacts();
-            Status = "Invitation verified. Send the signed acceptance back to finish pairing.";
+            Status = Localizer.Instance.T("InviteVerified");
             _ = SyncAsync();
         }
         catch (Exception exception)
         {
-            Status = $"Could not accept the invitation: {exception.Message}";
+            Status = Localizer.Instance.T("InviteVerifyFailed", exception.Message);
         }
     }
 
@@ -178,12 +179,12 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             _invitationService = EnsureInvitationService();
             var contact = _invitationService.VerifyAcceptancePackage(AcceptanceToVerify);
             RefreshContacts();
-            Status = $"Verified and added {contact.DisplayName} as a friend.";
+            Status = Localizer.Instance.T("AcceptanceAdded", contact.DisplayName);
             _ = SyncAsync();
         }
         catch (Exception exception)
         {
-            Status = $"Could not verify the acceptance: {exception.Message}";
+            Status = Localizer.Instance.T("AcceptanceVerifyFailed", exception.Message);
         }
     }
 
@@ -192,7 +193,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
     {
         if (!HasIdentity)
         {
-            Status = "Create your local identity first.";
+            Status = Localizer.Instance.T("IdentityNeedsCreate");
             return;
         }
 
@@ -200,11 +201,11 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         {
             BackupExport = _identityStore.CreateEncryptedBackup(BackupPassword);
             BackupPassword = string.Empty;
-            Status = "Encrypted backup created. Store it safely; the password cannot be recovered.";
+            Status = Localizer.Instance.T("BackupCreated");
         }
         catch (Exception exception)
         {
-            Status = $"Could not export the identity backup: {exception.Message}";
+            Status = Localizer.Instance.T("BackupCreateFailed", exception.Message);
         }
     }
 
@@ -215,7 +216,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         IsRecoveryPhraseVisible = false;
         RequiresRecoveryPhraseConfirmation = false;
         IsSetupVisible = false;
-        Status = "Recovery phrase confirmed. Keep it somewhere secure and offline.";
+        Status = Localizer.Instance.T("PhraseConfirmed");
     }
 
     [RelayCommand]
@@ -231,11 +232,11 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             IsSetupVisible = false;
             ApplyIdentity(identity);
             RefreshIdentity();
-            Status = "Ed25519 identity restored from the recovery phrase.";
+            Status = Localizer.Instance.T("PhraseRestored");
         }
         catch (Exception exception)
         {
-            Status = $"Could not restore the identity from the recovery phrase: {exception.Message}";
+            Status = Localizer.Instance.T("PhraseRestoreFailed", exception.Message);
         }
     }
 
@@ -257,11 +258,11 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             RequiresRecoveryPhraseConfirmation = false;
             IsSetupVisible = false;
             RefreshIdentity();
-            Status = "Identity restored. This replaces the identity on this device.";
+            Status = Localizer.Instance.T("BackupRestored");
         }
         catch (Exception exception)
         {
-            Status = $"Could not restore the identity backup: {exception.Message}";
+            Status = Localizer.Instance.T("BackupRestoreFailed", exception.Message);
         }
     }
 
@@ -288,7 +289,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(link))
         {
-            Status = "No HabitShare QR code was found in that image. Try a clearer screenshot.";
+            Status = Localizer.Instance.T("QrNotFound");
             return;
         }
 
@@ -300,7 +301,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
     {
         if (!HasIdentity)
         {
-            Status = "Create your local identity first.";
+            Status = Localizer.Instance.T("IdentityNeedsCreate");
             return;
         }
 
@@ -314,14 +315,14 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
             _invitationService ??= EnsureInvitationService();
             if (_invitationService.GetAcceptedContacts().Count == 0)
             {
-                SyncStatus = "Add a friend with an invitation link before syncing.";
+                SyncStatus = Localizer.Instance.T("InviteNeeded");
                 Status = SyncStatus;
                 return;
             }
 
             _syncService ??= new HabitSyncService(_identityStore, _invitationService);
             IsSyncing = true;
-            SyncStatus = "Syncing encrypted habit snapshots...";
+            SyncStatus = Localizer.Instance.T("Syncing");
             var report = await _syncService.SynchronizeAsync(_habitProvider?.Invoke() ?? []);
             RefreshFriendHabits();
             SyncStatus = report.Message;
@@ -329,7 +330,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            SyncStatus = $"Sync failed: {exception.Message}";
+            SyncStatus = Localizer.Instance.T("SyncFailed", exception.Message);
             Status = SyncStatus;
         }
         finally
@@ -342,14 +343,14 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
     {
         if (!HasIdentity)
         {
-            Status = "Create your local identity first.";
+            Status = Localizer.Instance.T("IdentityNeedsCreate");
             IsSetupVisible = true;
             return false;
         }
 
         if (RequiresRecoveryPhraseConfirmation)
         {
-            Status = "Write down and confirm the recovery phrase before sharing.";
+            Status = Localizer.Instance.T("RecoveryNotConfirmed");
             IsSetupVisible = true;
             return false;
         }
@@ -429,10 +430,10 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
                     habit.Name,
                     habit.Reason,
                     HabitService.GetScheduleLabel(habit),
-                    $"{completion}% · {HabitService.GetTotalCheckIns(habit)} check-ins",
+                    Localizer.Instance.T("FriendMeta", completion, HabitService.GetTotalCheckIns(habit)),
                     completion,
-                    $"{HabitService.GetStreak(habit)}-day streak",
-                    habit.IsArchived ? "Archived" : $"Shared {friend.LastReceivedAt.ToLocalTime():MMM d, HH:mm}"));
+                    Localizer.Instance.T("FriendStreak", HabitService.GetStreak(habit)),
+                    habit.IsArchived ? Localizer.Instance.T("ArchivedBadge") : Localizer.Instance.T("SharedAt", friend.LastReceivedAt.ToLocalTime())));
             }
         }
 
@@ -444,7 +445,7 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         if (!Uri.TryCreate(link, UriKind.Absolute, out var uri)
             || !string.Equals(uri.Scheme, "habitshare", StringComparison.OrdinalIgnoreCase))
         {
-            Status = "The opened link is not a valid HabitShare invitation.";
+            Status = Localizer.Instance.T("InvalidInviteLink");
             return;
         }
 
@@ -452,19 +453,19 @@ public sealed partial class LocalIdentityViewModel : ObservableObject
         {
             InvitationToAccept = link;
             Status = HasIdentity
-                ? "Invitation link opened. Verify it before accepting."
-                : "Invitation saved. Create your local identity first.";
+                ? Localizer.Instance.T("InviteOpened")
+                : Localizer.Instance.T("InviteSavedNoIdentity");
         }
         else if (string.Equals(uri.Host, "accept", StringComparison.OrdinalIgnoreCase))
         {
             AcceptanceToVerify = link;
             Status = HasIdentity
-                ? "Friend acceptance link opened. Verify it to finish pairing."
-                : "Acceptance saved. Create your local identity first.";
+                ? Localizer.Instance.T("AcceptanceOpened")
+                : Localizer.Instance.T("AcceptanceSavedNoIdentity");
         }
         else
         {
-            Status = "The opened HabitShare link has an unsupported type.";
+            Status = Localizer.Instance.T("UnsupportedLink");
         }
 
         IsScannerOpen = false;

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
              xmlns:vm="using:HabitShare.UI.ViewModels"
+             xmlns:loc="using:HabitShare.UI.Localization"
              xmlns:social="using:HabitShare.UI.Social"
              xmlns:core="using:HabitShare.Core"
              x:Class="HabitShare.UI.Views.MainView"
@@ -23,7 +24,7 @@
                      FontSize="34"
                      FontWeight="Bold"
                      Foreground="#F8FAFC" />
-          <TextBlock Text="Build habits. Keep each other in the loop."
+          <TextBlock Text="{loc:Tr TaglineMobile}"
                      FontSize="14"
                      Foreground="#94A3B8" />
           <TextBlock Text="{Binding TodayLabel}"
@@ -38,23 +39,48 @@
                      Margin="0,4,0,0" />
         </StackPanel>
 
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+          <TextBlock Text="{loc:Tr Language}"
+                     FontSize="10"
+                     Foreground="#64748B"
+                     VerticalAlignment="Center" />
+          <Button Content="English"
+                  Command="{Binding SetLanguageCommand}"
+                  CommandParameter="en"
+                  Background="{Binding EnglishBackground}"
+                  Foreground="{Binding EnglishForeground}"
+                  FontSize="10"
+                  CornerRadius="8"
+                  BorderThickness="0"
+                  Padding="9,4" />
+          <Button Content="Español"
+                  Command="{Binding SetLanguageCommand}"
+                  CommandParameter="es"
+                  Background="{Binding SpanishBackground}"
+                  Foreground="{Binding SpanishForeground}"
+                  FontSize="10"
+                  CornerRadius="8"
+                  BorderThickness="0"
+                  Padding="9,4" />
+        </StackPanel>
+
         <Border Background="#1E293B" CornerRadius="20" Padding="14,12">
           <Grid ColumnDefinitions="*,*,*,*" TextBlock.TextAlignment="Center">
             <StackPanel Grid.Column="0" Spacing="2">
               <TextBlock Text="{Binding DueToday}" FontSize="21" FontWeight="Bold" Foreground="#FBBF24" />
-              <TextBlock Text="due" FontSize="11" Foreground="#94A3B8" />
+              <TextBlock Text="{loc:Tr StatDue}" FontSize="11" Foreground="#94A3B8" />
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="2">
               <TextBlock Text="{Binding CheckedInToday}" FontSize="21" FontWeight="Bold" Foreground="#34D399" />
-              <TextBlock Text="done" FontSize="11" Foreground="#94A3B8" />
+              <TextBlock Text="{loc:Tr StatDone}" FontSize="11" Foreground="#94A3B8" />
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="2">
               <TextBlock Text="{Binding BestStreak}" FontSize="21" FontWeight="Bold" Foreground="#F8FAFC" />
-              <TextBlock Text="best streak" FontSize="11" Foreground="#94A3B8" />
+              <TextBlock Text="{loc:Tr StatBestStreak}" FontSize="11" Foreground="#94A3B8" />
             </StackPanel>
             <StackPanel Grid.Column="3" Spacing="2">
               <TextBlock Text="{Binding TotalCheckIns}" FontSize="21" FontWeight="Bold" Foreground="#F8FAFC" />
-              <TextBlock Text="check-ins" FontSize="11" Foreground="#94A3B8" />
+              <TextBlock Text="{loc:Tr StatCheckIns}" FontSize="11" Foreground="#94A3B8" />
             </StackPanel>
           </Grid>
         </Border>
@@ -77,7 +103,7 @@
         </Border>
 
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Your habits"
+          <TextBlock Text="{loc:Tr YourHabits}"
                      FontSize="18"
                      FontWeight="SemiBold"
                      Foreground="#F8FAFC"
@@ -94,7 +120,7 @@
                   Padding="12,6" />
         </Grid>
 
-        <TextBlock Text="No habits yet. Tap + New habit to start your journey."
+        <TextBlock Text="{loc:Tr NoHabitsMobile}"
                    IsVisible="{Binding HasNoHabits}"
                    Foreground="#94A3B8"
                    FontSize="14"
@@ -157,7 +183,7 @@
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center" />
                     <Button Grid.Column="1"
-                            Content="Details"
+                            Content="{loc:Tr Details}"
                             Command="{Binding OpenDetailsCommand}"
                             Background="#334155"
                             Foreground="#E2E8F0"
@@ -174,11 +200,11 @@
         </ItemsControl>
 
         <StackPanel Spacing="10" IsVisible="{Binding LocalIdentity.HasFriendHabits}">
-          <TextBlock Text="Friends' habits"
+          <TextBlock Text="{loc:Tr FriendsHabits}"
                      FontSize="18"
                      FontWeight="SemiBold"
                      Foreground="#F8FAFC" />
-          <TextBlock Text="Shared with you through signed, encrypted peer updates."
+          <TextBlock Text="{loc:Tr FriendHabitsHint}"
                      FontSize="11"
                      Foreground="#94A3B8" />
           <ItemsControl ItemsSource="{Binding LocalIdentity.FriendHabitItems}">
@@ -232,43 +258,43 @@
             Padding="20,14"
             BorderBrush="#334155"
             BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="*,Auto">
+      <Grid ColumnDefinitions="*,*,*">
         <Button Grid.Column="0"
-                Content="Friends"
+                Content="{loc:Tr Friends}"
                 Command="{Binding OpenFriendsCommand}"
                 Background="#334155"
                 Foreground="#F8FAFC"
-                FontSize="13"
+                FontSize="12"
                 FontWeight="SemiBold"
                 CornerRadius="14"
                 BorderThickness="0"
-                Padding="12,12"
-                Margin="0,0,12,0"
+                Padding="10,10"
+                Margin="0,0,8,0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" />
         <Button Grid.Column="1"
-                Content="Progress card"
+                Content="{loc:Tr ProgressCard}"
                 Command="{Binding OpenShareCardCommand}"
                 Background="#334155"
                 Foreground="#F8FAFC"
-                FontSize="13"
+                FontSize="12"
                 FontWeight="SemiBold"
                 CornerRadius="14"
                 BorderThickness="0"
-                Padding="12,12"
-                Margin="0,0,12,0"
+                Padding="10,10"
+                Margin="0,0,8,0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" />
         <Button Grid.Column="2"
-                Content="+ New habit"
+                Content="{loc:Tr NewHabit}"
                 Command="{Binding OpenAddHabitCommand}"
                 Background="#FBBF24"
                 Foreground="#1F2937"
-                FontSize="13"
+                FontSize="12"
                 FontWeight="Bold"
                 CornerRadius="14"
                 BorderThickness="0"
-                Padding="12,12"
+                Padding="10,10"
                 HorizontalContentAlignment="Center" />
       </Grid>
     </Border>
@@ -289,9 +315,9 @@
             <TextBlock Text="{Binding FormSubtitle}" FontSize="13" Foreground="#94A3B8" />
 
             <StackPanel Spacing="6">
-              <TextBlock Text="Habit name" FontSize="12" Foreground="#CBD5E1" />
+              <TextBlock Text="{loc:Tr HabitName}" FontSize="12" Foreground="#CBD5E1" />
               <TextBox Text="{Binding NewHabitName}"
-                       Watermark="e.g. Read 10 pages"
+                       Watermark="{loc:Tr HabitNamePlaceholder}"
                        MaxLength="80"
                        Background="#0F172A"
                        Foreground="#F8FAFC"
@@ -301,9 +327,9 @@
             </StackPanel>
 
             <StackPanel Spacing="6">
-              <TextBlock Text="Why it matters" FontSize="12" Foreground="#CBD5E1" />
+              <TextBlock Text="{loc:Tr WhyItMatters}" FontSize="12" Foreground="#CBD5E1" />
               <TextBox Text="{Binding NewHabitReason}"
-                       Watermark="e.g. I want to keep learning"
+                       Watermark="{loc:Tr WhyPlaceholderMobile}"
                        MaxLength="160"
                        Background="#0F172A"
                        Foreground="#F8FAFC"
@@ -314,7 +340,7 @@
 
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Repeat" FontSize="12" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Repeat}" FontSize="12" Foreground="#CBD5E1" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1"
                            Text="{Binding FormScheduleSummary}"
                            FontSize="12"
@@ -346,7 +372,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="Every day"
+                <Button Content="{loc:Tr EveryDay}"
                         Command="{Binding EveryDayPresetCommand}"
                         Background="#0F172A"
                         Foreground="#CBD5E1"
@@ -354,7 +380,7 @@
                         CornerRadius="9"
                         BorderThickness="0"
                         Padding="10,6" />
-                <Button Content="Weekdays"
+                <Button Content="{loc:Tr Weekdays}"
                         Command="{Binding WeekdaysPresetCommand}"
                         Background="#0F172A"
                         Foreground="#CBD5E1"
@@ -362,7 +388,7 @@
                         CornerRadius="9"
                         BorderThickness="0"
                         Padding="10,6" />
-                <Button Content="Weekends"
+                <Button Content="{loc:Tr Weekends}"
                         Command="{Binding WeekendsPresetCommand}"
                         Background="#0F172A"
                         Foreground="#CBD5E1"
@@ -374,7 +400,7 @@
             </StackPanel>
 
             <StackPanel Spacing="6">
-              <TextBlock Text="Reminders (up to 3, fires on Android)" FontSize="12" Foreground="#CBD5E1" />
+              <TextBlock Text="{loc:Tr Reminders}" FontSize="12" Foreground="#CBD5E1" />
               <Grid ColumnDefinitions="24,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
                 <TextBlock Grid.Row="0"
                            Grid.Column="0"
@@ -450,10 +476,10 @@
             <Border Background="#0F172A" CornerRadius="12" Padding="12">
               <StackPanel Spacing="4">
                 <CheckBox IsChecked="{Binding NewHabitShared}"
-                          Content="Share with accepted friends"
+                          Content="{loc:Tr ShareWithFriendsTitle}"
                           Foreground="#E2E8F0"
                           FontSize="13" />
-                <TextBlock Text="You keep this habit either way. Turn this off to keep it private and remove it from friends on the next sync."
+                <TextBlock Text="{loc:Tr ShareToggleHint}"
                            FontSize="10"
                            Foreground="#64748B"
                            TextWrapping="Wrap" />
@@ -467,7 +493,7 @@
 
             <Grid ColumnDefinitions="*,*">
               <Button Grid.Column="0"
-                      Content="Cancel"
+                      Content="{loc:Tr Cancel}"
                       Command="{Binding CloseFormCommand}"
                       Background="#334155"
                       Foreground="#E2E8F0"
@@ -478,7 +504,7 @@
                       HorizontalAlignment="Stretch"
                       HorizontalContentAlignment="Center" />
               <Button Grid.Column="1"
-                      Content="Save habit"
+                      Content="{loc:Tr SaveHabit}"
                       Command="{Binding SaveHabitCommand}"
                       Background="#FBBF24"
                       Foreground="#1F2937"
@@ -507,7 +533,7 @@
               VerticalAlignment="Center">
         <Grid RowDefinitions="Auto,*" RowSpacing="12">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="Local identity"
+            <TextBlock Text="{loc:Tr LocalIdentity}"
                        FontSize="24"
                        FontWeight="Bold"
                        Foreground="#F8FAFC" />
@@ -538,8 +564,8 @@
               HorizontalAlignment="Stretch"
               VerticalAlignment="Center">
         <StackPanel Spacing="14">
-          <TextBlock Text="Share your progress" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
-          <TextBlock Text="Choose the habits to include, then copy your card."
+          <TextBlock Text="{loc:Tr ShareProgressTitle}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock Text="{loc:Tr ShareProgressHint}"
                      FontSize="13"
                      Foreground="#94A3B8"
                      TextWrapping="Wrap" />
@@ -579,7 +605,7 @@
 
           <Grid ColumnDefinitions="*,*">
             <Button Grid.Column="0"
-                    Content="Close"
+                    Content="{loc:Tr Close}"
                     Command="{Binding CloseShareCardCommand}"
                     Background="#334155"
                     Foreground="#E2E8F0"
@@ -590,7 +616,7 @@
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center" />
             <Button Grid.Column="1"
-                    Content="Copy card"
+                    Content="{loc:Tr CopyCard}"
                     Click="OnCopyShareCard"
                     Background="#FBBF24"
                     Foreground="#1F2937"
@@ -659,19 +685,19 @@
               <Grid ColumnDefinitions="*,*,*,*" TextBlock.TextAlignment="Center">
                 <StackPanel Grid.Column="0" Spacing="2">
                   <TextBlock Text="{Binding SelectedHabit.Streak}" FontSize="19" FontWeight="Bold" Foreground="#FBBF24" />
-                  <TextBlock Text="streak" FontSize="10" Foreground="#94A3B8" />
+                  <TextBlock Text="{loc:Tr StatStreak}" FontSize="10" Foreground="#94A3B8" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="2">
                   <TextBlock Text="{Binding SelectedHabit.BestStreak}" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC" />
-                  <TextBlock Text="best" FontSize="10" Foreground="#94A3B8" />
+                  <TextBlock Text="{loc:Tr StatBest}" FontSize="10" Foreground="#94A3B8" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="2">
                   <TextBlock Text="{Binding SelectedHabit.TotalCheckIns}" FontSize="19" FontWeight="Bold" Foreground="#F8FAFC" />
-                  <TextBlock Text="check-ins" FontSize="10" Foreground="#94A3B8" />
+                  <TextBlock Text="{loc:Tr StatCheckIns}" FontSize="10" Foreground="#94A3B8" />
                 </StackPanel>
                 <StackPanel Grid.Column="3" Spacing="2">
                   <TextBlock Text="{Binding SelectedHabit.CompletionRateLabel}" FontSize="19" FontWeight="Bold" Foreground="#34D399" />
-                  <TextBlock Text="30 days" FontSize="10" Foreground="#94A3B8" />
+                  <TextBlock Text="{loc:Tr Stat30Days}" FontSize="10" Foreground="#94A3B8" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -679,8 +705,8 @@
             <Border Background="#0F172A" CornerRadius="14" Padding="14">
               <StackPanel Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="Monthly success" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0" />
-                  <TextBlock Grid.Column="1" Text="Last 12 months" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Tr MonthlySuccess}" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                  <TextBlock Grid.Column="1" Text="{loc:Tr Last12Months}" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding MonthlyRates}" IsVisible="{Binding HasMonthlyRates}">
                   <ItemsControl.ItemsPanel>
@@ -704,17 +730,17 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="No monthly data yet."
+                <TextBlock Text="{loc:Tr NoMonthlyData}"
                            IsVisible="{Binding HasNoMonthlyRates}"
                            FontSize="11"
                            Foreground="#64748B" />
               </StackPanel>
             </Border>
 
-            <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="History" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0" />
-              <TextBlock Grid.Column="1" Text="Last 8 weeks · tap a day" FontSize="11" Foreground="#64748B" />
-            </Grid>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{loc:Tr History}" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0" />
+              <TextBlock Text="{loc:Tr HistoryTap}" FontSize="10" Foreground="#64748B" />
+            </StackPanel>
 
             <ItemsControl ItemsSource="{Binding HeatmapWeeks}">
               <ItemsControl.ItemsPanel>
@@ -762,15 +788,15 @@
             <StackPanel Orientation="Horizontal" Spacing="14">
               <StackPanel Orientation="Horizontal" Spacing="5">
                 <Border Background="#34D399" Width="10" Height="10" CornerRadius="3" />
-                <TextBlock Text="done" FontSize="10" Foreground="#64748B" />
+                <TextBlock Text="{loc:Tr StatDone}" FontSize="10" Foreground="#64748B" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="5">
                 <Border Background="#7F1D1D" Width="10" Height="10" CornerRadius="3" />
-                <TextBlock Text="missed" FontSize="10" Foreground="#64748B" />
+                <TextBlock Text="{loc:Tr Missed}" FontSize="10" Foreground="#64748B" />
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="5">
                 <Border Background="#1F2937" Width="10" Height="10" CornerRadius="3" />
-                <TextBlock Text="rest day" FontSize="10" Foreground="#64748B" />
+                <TextBlock Text="{loc:Tr RestDay}" FontSize="10" Foreground="#64748B" />
               </StackPanel>
             </StackPanel>
 
@@ -795,7 +821,7 @@
 
                 <TextBox Text="{Binding SelectedDayNote}"
                          IsEnabled="{Binding CanToggleSelectedDay}"
-                         Watermark="Add a note for this day..."
+                         Watermark="{loc:Tr NotePlaceholder}"
                          AcceptsReturn="True"
                          TextWrapping="Wrap"
                          MinHeight="64"
@@ -807,7 +833,7 @@
                          Padding="10"
                          FontSize="12" />
 
-                <Button Content="Save note"
+                <Button Content="{loc:Tr SaveNote}"
                         Command="{Binding SaveNoteCommand}"
                         IsEnabled="{Binding CanToggleSelectedDay}"
                         Background="#334155"
@@ -829,7 +855,7 @@
             <Border Background="#0F172A" CornerRadius="14" Padding="12">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <StackPanel Grid.Column="0" Spacing="2">
-                  <TextBlock Text="Share with friends"
+                  <TextBlock Text="{loc:Tr ShareWithFriends}"
                              FontSize="13"
                              FontWeight="SemiBold"
                              Foreground="#E2E8F0" />
@@ -853,7 +879,7 @@
 
             <Grid ColumnDefinitions="*,*,*">
               <Button Grid.Column="0"
-                      Content="Edit"
+                      Content="{loc:Tr Edit}"
                       Command="{Binding OpenEditHabitCommand}"
                       Background="#334155"
                       Foreground="#F8FAFC"
@@ -865,7 +891,7 @@
                       HorizontalAlignment="Stretch"
                       HorizontalContentAlignment="Center" />
               <Button Grid.Column="1"
-                      Content="Archive"
+                      Content="{loc:Tr Archive}"
                       Command="{Binding ArchiveSelectedCommand}"
                       Background="#334155"
                       Foreground="#F8FAFC"
@@ -877,7 +903,7 @@
                       HorizontalAlignment="Stretch"
                       HorizontalContentAlignment="Center" />
               <Button Grid.Column="2"
-                      Content="Delete"
+                      Content="{loc:Tr Delete}"
                       Command="{Binding RequestDeleteSelectedCommand}"
                       Background="#7F1D1D"
                       Foreground="#FECACA"
@@ -906,12 +932,12 @@
               HorizontalAlignment="Stretch"
               VerticalAlignment="Center">
         <StackPanel Spacing="14">
-          <TextBlock Text="Archived habits" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
-          <TextBlock Text="Restore a habit to bring it back, or delete it for good."
+          <TextBlock Text="{loc:Tr ArchivedHabits}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock Text="{loc:Tr ArchivedHint}"
                      FontSize="13"
                      Foreground="#94A3B8"
                      TextWrapping="Wrap" />
-          <TextBlock Text="Nothing archived."
+          <TextBlock Text="{loc:Tr NothingArchived}"
                      IsVisible="{Binding HasNoArchived}"
                      FontSize="13"
                      Foreground="#64748B" />
@@ -935,7 +961,7 @@
                       <TextBlock Text="{Binding MetaLabel}" FontSize="11" Foreground="#64748B" />
                       <Grid ColumnDefinitions="*,*">
                         <Button Grid.Column="0"
-                                Content="Restore"
+                                Content="{loc:Tr Restore}"
                                 Command="{Binding RestoreCommand}"
                                 Background="#FBBF24"
                                 Foreground="#1F2937"
@@ -948,7 +974,7 @@
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" />
                         <Button Grid.Column="1"
-                                Content="Delete"
+                                Content="{loc:Tr Delete}"
                                 Command="{Binding DeleteCommand}"
                                 Background="#7F1D1D"
                                 Foreground="#FECACA"
@@ -967,7 +993,7 @@
             </ItemsControl>
           </ScrollViewer>
 
-          <Button Content="Close"
+          <Button Content="{loc:Tr Close}"
                   Command="{Binding CloseArchiveListCommand}"
                   Background="#334155"
                   Foreground="#E2E8F0"
@@ -991,19 +1017,19 @@
               HorizontalAlignment="Stretch"
               VerticalAlignment="Center">
         <StackPanel Spacing="12">
-          <TextBlock Text="Delete this habit?" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock Text="{loc:Tr DeleteHabitTitle}" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
           <TextBlock Text="{Binding DeleteTargetName}"
                      FontSize="15"
                      FontWeight="SemiBold"
                      Foreground="#FBBF24"
                      TextWrapping="Wrap" />
-          <TextBlock Text="This removes the habit and its whole history, including notes. This cannot be undone."
+          <TextBlock Text="{loc:Tr DeleteHabitBody}"
                      FontSize="13"
                      Foreground="#94A3B8"
                      TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,*" Margin="0,6,0,0">
             <Button Grid.Column="0"
-                    Content="Cancel"
+                    Content="{loc:Tr Cancel}"
                     Command="{Binding CancelDeleteCommand}"
                     Background="#334155"
                     Foreground="#E2E8F0"
@@ -1014,7 +1040,7 @@
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center" />
             <Button Grid.Column="1"
-                    Content="Delete"
+                    Content="{loc:Tr Delete}"
                     Command="{Binding ConfirmDeleteCommand}"
                     Background="#DC2626"
                     Foreground="#FEF2F2"

@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using HabitShare.Core.Localization;
+
 namespace HabitShare.Core;
 
 /// <summary>A contact kept on this device with the keys needed for encrypted sync.</summary>
@@ -89,13 +91,13 @@ public sealed class FriendInvitationService
         var inviterFingerprint = LocalIdentityStore.GetFingerprint(invitation.Payload.PublicKey);
         if (inviterFingerprint == _identity.UserId)
         {
-            throw new InvalidDataException("You cannot accept your own invitation.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteOwn"));
         }
 
         var state = ReadState();
         if (state.AcceptedInvitationTokens.Contains(invitation.Payload.Token, StringComparer.Ordinal))
         {
-            throw new InvalidDataException("This invitation has already been accepted.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteAlreadyAccepted"));
         }
 
         var payload = new AcceptancePayload
@@ -137,19 +139,19 @@ public sealed class FriendInvitationService
         var issued = state.IssuedInvitations.SingleOrDefault(item => item.Token == token);
         if (issued is null || issued.Consumed)
         {
-            throw new InvalidDataException("This invitation is unknown or has already been used.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteUnknown"));
         }
 
         if (DateTimeOffset.UtcNow - issued.CreatedAt > InvitationLifetime
             || response.Payload.AcceptedAt < issued.CreatedAt
             || response.Payload.AcceptedAt > DateTimeOffset.UtcNow.AddMinutes(5))
         {
-            throw new InvalidDataException("This invitation has expired or its acceptance timestamp is invalid.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteExpired"));
         }
 
         if (response.Payload.InviterPublicKey != _identity.PublicKey)
         {
-            throw new InvalidDataException("The acceptance was not addressed to this identity.");
+            throw new InvalidDataException(Localizer.Instance.T("AcceptanceWrongIdentity"));
         }
 
         issued.Consumed = true;
@@ -168,7 +170,7 @@ public sealed class FriendInvitationService
     {
         if (invitation?.Payload is null || string.IsNullOrWhiteSpace(invitation.Signature))
         {
-            throw new InvalidDataException("The invitation package is incomplete.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteIncomplete"));
         }
 
         var payload = invitation.Payload;
@@ -185,7 +187,7 @@ public sealed class FriendInvitationService
                 Serialize(payload),
                 ConvertSignature(invitation.Signature)))
         {
-            throw new InvalidDataException("The invitation is invalid, expired, or has an invalid signature.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteInvalid"));
         }
 
         try
@@ -197,7 +199,7 @@ public sealed class FriendInvitationService
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException or CryptographicException)
         {
-            throw new InvalidDataException("The invitation contains invalid identity data.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("InviteInvalidIdentity"), exception);
         }
     }
 
@@ -211,7 +213,7 @@ public sealed class FriendInvitationService
             || string.IsNullOrWhiteSpace(response.Payload.AccepterNostrPublicKey)
             || string.IsNullOrWhiteSpace(response.Payload.AccepterDisplayName))
         {
-            throw new InvalidDataException("The acceptance package is incomplete.");
+            throw new InvalidDataException(Localizer.Instance.T("AcceptanceIncomplete"));
         }
 
         var payload = response.Payload;
@@ -223,7 +225,7 @@ public sealed class FriendInvitationService
                 Serialize(payload),
                 ConvertSignature(response.Signature)))
         {
-            throw new InvalidDataException("The acceptance package is invalid or has an invalid signature.");
+            throw new InvalidDataException(Localizer.Instance.T("AcceptanceInvalid"));
         }
 
         try
@@ -236,13 +238,13 @@ public sealed class FriendInvitationService
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException or CryptographicException)
         {
-            throw new InvalidDataException("The acceptance contains invalid identity data.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("AcceptanceInvalidIdentity"), exception);
         }
 
         if (LocalIdentityStore.GetFingerprint(payload.AccepterPublicKey)
             == LocalIdentityStore.GetFingerprint(payload.InviterPublicKey))
         {
-            throw new InvalidDataException("An identity cannot accept its own invitation.");
+            throw new InvalidDataException(Localizer.Instance.T("AcceptanceOwn"));
         }
     }
 
@@ -284,19 +286,19 @@ public sealed class FriendInvitationService
         try
         {
             var state = JsonSerializer.Deserialize<FriendState>(File.ReadAllText(_statePath), JsonOptions)
-                ?? throw new InvalidDataException("The local friends file is empty.");
+                ?? throw new InvalidDataException(Localizer.Instance.T("FriendsFileEmpty"));
             if (state.Contacts is null
                 || state.IssuedInvitations is null
                 || state.AcceptedInvitationTokens is null)
             {
-                throw new InvalidDataException("The local friends file has an invalid structure.");
+                throw new InvalidDataException(Localizer.Instance.T("FriendsFileInvalidStructure"));
             }
 
             return state;
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The local friends file is invalid.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("FriendsFileInvalid"), exception);
         }
     }
 
@@ -322,14 +324,14 @@ public sealed class FriendInvitationService
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > MaximumPackageLength)
         {
-            throw new InvalidDataException("The invitation package is empty or too large.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteEmptyOrLarge"));
         }
 
         if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri)
             || !string.Equals(uri.Scheme, "habitshare", StringComparison.OrdinalIgnoreCase)
             || !string.Equals(uri.Host, expectedHost, StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidDataException($"Paste a valid HabitShare {expectedHost} link.");
+            throw new InvalidDataException(Localizer.Instance.T("InviteInvalidFormat", expectedHost));
         }
 
         var query = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries);
@@ -337,7 +339,7 @@ public sealed class FriendInvitationService
             .FirstOrDefault(parts => parts.Length == 2 && parts[0] == "data")?[1];
         if (string.IsNullOrWhiteSpace(data))
         {
-            throw new InvalidDataException("The link does not contain a signed data package.");
+            throw new InvalidDataException(Localizer.Instance.T("LinkNoPackage"));
         }
 
         try
@@ -346,15 +348,15 @@ public sealed class FriendInvitationService
             base64 += new string('=', (4 - base64.Length % 4) % 4);
             var bytes = Convert.FromBase64String(base64);
             return JsonSerializer.Deserialize<T>(bytes, JsonOptions)
-                ?? throw new InvalidDataException("The signed data package is empty.");
+                ?? throw new InvalidDataException(Localizer.Instance.T("PackageEmpty"));
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException("The signed data package is malformed.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("PackageMalformed"), exception);
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The signed data package is malformed.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("PackageMalformed"), exception);
         }
     }
 
@@ -366,7 +368,7 @@ public sealed class FriendInvitationService
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException("The digital signature is malformed.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("SignatureMalformed"), exception);
         }
     }
 

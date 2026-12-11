@@ -1,5 +1,9 @@
 using System.Text;
 using HabitShare.Core;
+using HabitShare.Core.Localization;
+
+// The console demo is a developer tool and intentionally stays in English.
+Localizer.Instance.UseLanguageWithoutSaving(Localizer.English);
 
 var store = new HabitStore();
 var habits = store.Load().ToList();
