@@ -1,4 +1,5 @@
 using System.Text;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.Core;
 
@@ -10,17 +11,6 @@ public static class HabitService
     public const int WeekendsMask = 0b1100000;
     public const int MaxReminders = 3;
 
-    private static readonly string[] DailyQuotes =
-    [
-        "Small steps, repeated, become who you are.",
-        "Progress over perfection.",
-        "You do not have to be perfect, just consistent.",
-        "One check-in at a time.",
-        "Show up, especially on the ordinary days.",
-        "The streak is a tool, not a scoreboard.",
-        "Make the next right choice."
-    ];
-
     public static string FormatDate(DateOnly date) => date.ToString("yyyy-MM-dd");
 
     public static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
@@ -28,7 +18,10 @@ public static class HabitService
     public static string TodayKey => FormatDate(Today);
 
     public static string GetDailyQuote(DateOnly? date = null)
-        => DailyQuotes[(date ?? Today).DayOfYear % DailyQuotes.Length];
+    {
+        var index = (date ?? Today).DayOfYear % 7 + 1;
+        return Localizer.Instance.T($"Quote{index}");
+    }
 
     public static bool TryParseDate(string? value, out DateOnly date)
         => DateOnly.TryParseExact(value, "yyyy-MM-dd", out date)
@@ -37,16 +30,17 @@ public static class HabitService
     /// <summary>Weekday bit index: Monday = 0 … Sunday = 6.</summary>
     public static int DayIndex(DateOnly date) => ((int)date.DayOfWeek + 6) % 7;
 
-    public static string WeekdayShortName(int index) => index switch
+    public static string WeekdayShortName(int index)
     {
-        0 => "Mon",
-        1 => "Tue",
-        2 => "Wed",
-        3 => "Thu",
-        4 => "Fri",
-        5 => "Sat",
-        _ => "Sun"
-    };
+        var culture = Localizer.Instance.Culture;
+        var day = index == 6 ? DayOfWeek.Sunday : (DayOfWeek)(index + 1);
+        var name = culture.DateTimeFormat.GetAbbreviatedDayName(day).TrimEnd('.');
+        // English abbreviations are capitalised ("Mon"); Spanish ones stay
+        // lowercase ("lun") as Spanish typography expects.
+        return culture.TwoLetterISOLanguageName == "es" || name.Length == 0
+            ? name
+            : char.ToUpper(name[0], culture) + name[1..];
+    }
 
     /// <summary>
     /// Repairs values written by older versions or bad input. Returns true when
@@ -182,7 +176,7 @@ public static class HabitService
 
     public static string FormatReminder(string value)
         => TryParseReminder(value, out var time)
-            ? DateTime.Today.Add(time.ToTimeSpan()).ToString("h:mm tt")
+            ? DateTime.Today.Add(time.ToTimeSpan()).ToString("t", Localizer.Instance.Culture)
             : value;
 
     /// <summary>
@@ -523,9 +517,9 @@ public static class HabitService
 
     public static string GetScheduleLabel(int mask) => mask switch
     {
-        EveryDayMask => "Every day",
-        WeekdaysMask => "Weekdays",
-        WeekendsMask => "Weekends",
+        EveryDayMask => Localizer.Instance.T("EveryDay"),
+        WeekdaysMask => Localizer.Instance.T("Weekdays"),
+        WeekendsMask => Localizer.Instance.T("Weekends"),
         _ => string.Join(", ", Enumerable.Range(0, 7)
             .Where(index => (mask & (1 << index)) != 0)
             .Select(index => WeekdayShortName(index)))
@@ -535,33 +529,39 @@ public static class HabitService
     {
         var times = GetReminderTimes(habit);
         return times.Count == 0
-            ? "No reminder"
+            ? Localizer.Instance.T("NoReminder")
             : string.Join(", ", times.Select(FormatReminder));
     }
 
     public static string BuildShareCard(IEnumerable<Habit> habits)
     {
+        var localizer = Localizer.Instance;
         var selected = habits.ToList();
         if (selected.Count == 0)
         {
-            return "Choose at least one habit to share.";
+            return localizer.T("ShareCardPick");
         }
 
         var card = new StringBuilder();
-        card.AppendLine("---------- MY HABIT PROGRESS ----------");
+        card.AppendLine(localizer.T("ShareCardHeader"));
 
         foreach (var habit in selected)
         {
             var (done, target) = GetWeekProgress(habit);
-            card.AppendLine($"• {habit.Name} — {GetCompletionRate(habit)}% consistency over 30 days");
-            card.AppendLine($"  {GetScheduleLabel(habit)} · {done}/{target} this week · {GetStreak(habit)}-day streak");
+            card.AppendLine(localizer.T("ShareCardHabit", habit.Name, GetCompletionRate(habit)));
+            card.AppendLine(localizer.T(
+                "ShareCardWeek",
+                GetScheduleLabel(habit),
+                done,
+                target,
+                GetStreak(habit)));
             if (!string.IsNullOrWhiteSpace(habit.Reason))
             {
                 card.AppendLine($"  {habit.Reason}");
             }
         }
 
-        card.AppendLine("Progress over perfection. Let's keep showing up.");
+        card.AppendLine(localizer.T("ShareCardFooter"));
         card.AppendLine("----------------------------------------");
         return card.ToString().TrimEnd();
     }

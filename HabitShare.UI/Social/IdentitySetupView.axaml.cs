@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.UI.Social;
 
@@ -15,21 +16,22 @@ public partial class IdentitySetupView : UserControl
             return;
         }
 
+        var localizer = Localizer.Instance;
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null)
         {
-            viewModel.Status = "Clipboard is not available on this device.";
+            viewModel.Status = localizer.T("ClipboardUnavailable");
             return;
         }
 
         try
         {
             await clipboard.SetTextAsync(viewModel.RecoveryPhrase);
-            viewModel.Status = "Seed phrase copied. Treat clipboard contents as a secret.";
+            viewModel.Status = localizer.T("SeedPhraseCopied");
         }
         catch (Exception exception)
         {
-            viewModel.Status = $"Couldn't copy: {exception.Message}";
+            viewModel.Status = localizer.T("CopyFailed", exception.Message);
         }
     }
 }

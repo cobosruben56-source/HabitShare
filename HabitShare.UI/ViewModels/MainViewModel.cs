@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HabitShare.Core;
+using HabitShare.Core.Localization;
 using HabitShare.UI.Social;
 
 namespace HabitShare.UI.ViewModels;
@@ -42,18 +43,18 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool hasNoHabits;
     [ObservableProperty] private bool hasArchived;
     [ObservableProperty] private bool hasNoArchived;
-    [ObservableProperty] private string archivedButtonLabel = "Archived";
+    [ObservableProperty] private string archivedButtonLabel = Localizer.Instance.T("ArchivedButton", 0);
     [ObservableProperty] private bool hasStatus;
     [ObservableProperty] private string statusMessage = string.Empty;
 
     [ObservableProperty] private bool isFormOpen;
     [ObservableProperty] private bool isEditMode;
-    [ObservableProperty] private string formTitle = "New habit";
-    [ObservableProperty] private string formSubtitle = "What do you want to show up for?";
+    [ObservableProperty] private string formTitle = Localizer.Instance.T("NewHabitTitle");
+    [ObservableProperty] private string formSubtitle = Localizer.Instance.T("NewHabitPrompt");
     [ObservableProperty] private string newHabitName = string.Empty;
     [ObservableProperty] private string newHabitReason = string.Empty;
     [ObservableProperty] private bool newHabitShared = true;
-    [ObservableProperty] private string formScheduleSummary = "Every day";
+    [ObservableProperty] private string formScheduleSummary = Localizer.Instance.T("EveryDay");
     [ObservableProperty] private ReminderOption? selectedReminder1;
     [ObservableProperty] private ReminderOption? selectedReminder2;
     [ObservableProperty] private ReminderOption? selectedReminder3;
@@ -69,7 +70,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private HabitItemViewModel? selectedHabit;
     [ObservableProperty] private string selectedDayLabel = string.Empty;
     [ObservableProperty] private string selectedDayStatus = string.Empty;
-    [ObservableProperty] private string selectedDayActionLabel = "Mark done";
+    [ObservableProperty] private string selectedDayActionLabel = Localizer.Instance.T("MarkDone");
     [ObservableProperty] private bool canToggleSelectedDay;
     [ObservableProperty] private bool canCheckSelectedDay;
     [ObservableProperty] private bool hasMonthlyRates;
@@ -81,6 +82,27 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private bool isDeleteConfirmOpen;
     [ObservableProperty] private string deleteTargetName = string.Empty;
+
+    public bool IsEnglish => !Localizer.Instance.IsSpanish;
+
+    public bool IsSpanish => Localizer.Instance.IsSpanish;
+
+    public string EnglishBackground => IsEnglish ? "#FBBF24" : "#1E293B";
+
+    public string EnglishForeground => IsEnglish ? "#1F2937" : "#E2E8F0";
+
+    public string SpanishBackground => IsSpanish ? "#FBBF24" : "#1E293B";
+
+    public string SpanishForeground => IsSpanish ? "#1F2937" : "#E2E8F0";
+
+    [RelayCommand]
+    private void SetLanguage(string? code)
+    {
+        if (!string.IsNullOrWhiteSpace(code))
+        {
+            Localizer.Instance.SetLanguage(code);
+        }
+    }
 
     public MainViewModel(IHabitStore? store = null)
     {
@@ -94,7 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
             OpenFriends();
         }
 
-        TodayLabel = Today.ToString("dddd, MMMM d");
+        TodayLabel = Today.ToString(Localizer.Instance.LongDatePattern, Localizer.Instance.Culture);
         Quote = HabitService.GetDailyQuote();
 
         BuildWeekdayOptions();
@@ -117,12 +139,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void BuildReminderOptions()
     {
-        ReminderOptions.Add(new ReminderOption("No reminder", null));
+        ReminderOptions.Add(new ReminderOption(Localizer.Instance.T("NoReminder"), null));
         for (var hour = 6; hour <= 22; hour++)
         {
             var value = $"{hour:00}:00";
             ReminderOptions.Add(new ReminderOption(
-                DateTime.Today.AddHours(hour).ToString("h:mm tt"),
+                DateTime.Today.AddHours(hour).ToString("t", Localizer.Instance.Culture),
                 value));
         }
     }
@@ -181,13 +203,13 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         WeeklyLabel = weekTarget == 0
-            ? "Nothing scheduled this week yet."
-            : $"{weekDone} of {weekTarget} check-ins this week";
+            ? Localizer.Instance.T("NothingScheduledWeek")
+            : Localizer.Instance.T("WeekCheckIns", weekDone, weekTarget);
 
         var archivedCount = _habits.Count(habit => habit.IsArchived && habit.DeletedAt is null);
         HasArchived = archivedCount > 0;
         HasNoArchived = archivedCount == 0;
-        ArchivedButtonLabel = $"Archived ({archivedCount})";
+        ArchivedButtonLabel = Localizer.Instance.T("ArchivedButton", archivedCount);
 
         if (SelectedHabit is not null)
         {
@@ -221,20 +243,20 @@ public sealed partial class MainViewModel : ObservableObject
         {
             HabitService.UndoCheckIn(habit);
             PersistAndRefresh();
-            ShowStatus($"Removed today's check-in for {habit.Name}.");
+            ShowStatus(Localizer.Instance.T("StatusRemovedToday", habit.Name));
             return;
         }
 
         if (!HabitService.IsScheduledOn(habit, Today))
         {
-            ShowStatus($"{habit.Name} isn't scheduled today, so it can't be marked done.");
+            ShowStatus(Localizer.Instance.T("StatusNotScheduledToday", habit.Name));
             return;
         }
 
         HabitService.CheckIn(habit);
         PersistAndRefresh();
         var streak = HabitService.GetStreak(habit);
-        ShowStatus($"Nice work! {habit.Name} is at a {streak}-day streak.");
+        ShowStatus(Localizer.Instance.T("StatusNiceWork", habit.Name, streak));
     }
 
     private void OnOpenDetails(HabitItemViewModel item)
@@ -274,14 +296,14 @@ public sealed partial class MainViewModel : ObservableObject
         var beforeStart = IsBeforeStart(habit, _selectedDate);
 
         SelectedDayLabel = _selectedDate == Today
-            ? $"Today · {_selectedDate:dddd, MMM d}"
-            : _selectedDate.ToString("dddd, MMM d");
-        SelectedDayStatus = beforeStart
-            ? "Before the habit started"
+            ? Localizer.Instance.T("TodayDot", _selectedDate.ToString(Localizer.Instance.LongShortDatePattern, Localizer.Instance.Culture))
+            : _selectedDate.ToString(Localizer.Instance.LongShortDatePattern, Localizer.Instance.Culture);
+        SelectedDayStatus = Localizer.Instance.T(beforeStart
+            ? "BeforeStart"
             : done
-                ? scheduled ? "Scheduled day · done" : "Rest day · logged"
-                : scheduled ? "Scheduled day · not done" : "Rest day · not scheduled";
-        SelectedDayActionLabel = done ? "Undo this day" : "Mark done";
+                ? scheduled ? "ScheduledDone" : "RestLogged"
+                : scheduled ? "ScheduledNotDone" : "RestNotScheduled");
+        SelectedDayActionLabel = Localizer.Instance.T(done ? "UndoDay" : "MarkDone");
         CanToggleSelectedDay = _selectedDate <= Today && !beforeStart;
         CanCheckSelectedDay = CanToggleSelectedDay && (scheduled || done);
 
@@ -308,7 +330,7 @@ public sealed partial class MainViewModel : ObservableObject
         for (var weekIndex = 0; weekIndex < 8; weekIndex++)
         {
             var weekStart = firstMonday.AddDays(weekIndex * 7);
-            var week = new HeatmapWeek(weekStart.ToString("MMM d"));
+            var week = new HeatmapWeek(weekStart.ToString(Localizer.Instance.MonthDayPattern, Localizer.Instance.Culture));
 
             for (var dayIndex = 0; dayIndex < 7; dayIndex++)
             {
@@ -359,11 +381,11 @@ public sealed partial class MainViewModel : ObservableObject
                     thickness = 1.5;
                 }
 
-                var state = future
-                    ? "future"
+                var state = Localizer.Instance.T(future
+                    ? "StateFuture"
                     : beforeStart
-                        ? "before start"
-                        : done ? "done" : scheduled ? "missed" : "rest day";
+                        ? "StateBeforeStart"
+                        : done ? "StateDone" : scheduled ? "StateMissed" : "StateRest");
                 week.Days.Add(new HeatmapDay(
                     date,
                     date == _selectedDate,
@@ -371,7 +393,7 @@ public sealed partial class MainViewModel : ObservableObject
                     border,
                     thickness,
                     text,
-                    $"{date:ddd, MMM d} · {state}",
+                    $"{Localizer.Instance.WeekdayDate(date)} · {state}",
                     SelectDay));
             }
 
@@ -419,7 +441,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         FormScheduleSummary = mask == 0
-            ? "Pick at least one day"
+            ? Localizer.Instance.T("PickDay")
             : HabitService.GetScheduleLabel(mask);
     }
 
@@ -498,7 +520,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (values.Count != values.Distinct(StringComparer.Ordinal).Count())
         {
-            FormMessage = "Choose a different time for each reminder.";
+            FormMessage = Localizer.Instance.T("ReminderUnique");
             reminders = [];
             return false;
         }
@@ -512,8 +534,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _editingHabit = null;
         IsEditMode = false;
-        FormTitle = "New habit";
-        FormSubtitle = "What do you want to show up for?";
+        FormTitle = Localizer.Instance.T("NewHabitTitle");
+        FormSubtitle = Localizer.Instance.T("NewHabitPrompt");
         ResetForm();
 
         IsShareCardOpen = false;
@@ -533,8 +555,8 @@ public sealed partial class MainViewModel : ObservableObject
         var habit = SelectedHabit.Habit;
         _editingHabit = habit;
         IsEditMode = true;
-        FormTitle = "Edit habit";
-        FormSubtitle = "Adjust the plan, not the ambition.";
+        FormTitle = Localizer.Instance.T("EditHabitTitle");
+        FormSubtitle = Localizer.Instance.T("EditHabitPrompt");
         NewHabitName = habit.Name;
         NewHabitReason = habit.Reason;
         NewHabitShared = habit.ShareWithFriends;
@@ -564,7 +586,7 @@ public sealed partial class MainViewModel : ObservableObject
         var name = NewHabitName.Trim();
         if (string.IsNullOrEmpty(name))
         {
-            FormMessage = "Give your habit a name.";
+            FormMessage = Localizer.Instance.T("StatusHabitName");
             return;
         }
 
@@ -576,7 +598,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (mask == 0)
         {
-            FormMessage = "Pick at least one day to repeat.";
+            FormMessage = Localizer.Instance.T("StatusPickDay");
             return;
         }
 
@@ -606,7 +628,7 @@ public sealed partial class MainViewModel : ObservableObject
             IsFormOpen = false;
             RebuildHabits();
             Refresh();
-            ShowStatus($"Added “{name}”. Small steps count!");
+            ShowStatus(Localizer.Instance.T("StatusAdded", name));
             return;
         }
 
@@ -636,7 +658,7 @@ public sealed partial class MainViewModel : ObservableObject
             RefreshSelectedDay();
         }
 
-        ShowStatus("Habit updated.");
+        ShowStatus(Localizer.Instance.T("StatusUpdated"));
     }
 
     [RelayCommand]
@@ -650,19 +672,19 @@ public sealed partial class MainViewModel : ObservableObject
         var habit = SelectedHabit.Habit;
         if (IsBeforeStart(habit, _selectedDate))
         {
-            DetailMessage = "This day is before the habit started.";
+            DetailMessage = Localizer.Instance.T("StatusBeforeStart");
             return;
         }
 
         if (_selectedDate > Today)
         {
-            DetailMessage = "Future days can't be checked in yet.";
+            DetailMessage = Localizer.Instance.T("StatusFuture");
             return;
         }
         var wasDone = HabitService.IsCompletedOn(habit, _selectedDate);
         if (!wasDone && !HabitService.IsScheduledOn(habit, _selectedDate))
         {
-            DetailMessage = "This day isn't scheduled for this habit, so it can't be marked done.";
+            DetailMessage = Localizer.Instance.T("StatusNotScheduledDay");
             return;
         }
 
@@ -678,7 +700,7 @@ public sealed partial class MainViewModel : ObservableObject
         PersistHabits();
         Refresh();
         RefreshSelectedDay(reloadNote: false);
-        DetailMessage = wasDone ? "Removed that check-in." : "Check-in saved.";
+        DetailMessage = Localizer.Instance.T(wasDone ? "StatusCheckInRemoved" : "StatusCheckInSaved");
     }
 
     [RelayCommand]
@@ -691,20 +713,20 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (IsBeforeStart(SelectedHabit.Habit, _selectedDate))
         {
-            DetailMessage = "This day is before the habit started.";
+            DetailMessage = Localizer.Instance.T("StatusBeforeStart");
             return;
         }
 
         if (_selectedDate > Today)
         {
-            DetailMessage = "Notes are for days that already happened.";
+            DetailMessage = Localizer.Instance.T("StatusNotesPast");
             return;
         }
 
         HabitService.SetNote(SelectedHabit.Habit, _selectedDate, SelectedDayNote);
         PersistHabits();
         SelectedDayNote = HabitService.GetNote(SelectedHabit.Habit, _selectedDate) ?? string.Empty;
-        DetailMessage = string.IsNullOrWhiteSpace(SelectedDayNote) ? "Note cleared." : "Note saved.";
+        DetailMessage = Localizer.Instance.T(string.IsNullOrWhiteSpace(SelectedDayNote) ? "StatusNoteCleared" : "StatusNoteSaved");
     }
 
     [RelayCommand]
@@ -720,12 +742,12 @@ public sealed partial class MainViewModel : ObservableObject
         habit.UpdatedAt = DateTimeOffset.UtcNow;
         PersistHabits();
         SelectedHabit.Refresh();
-        DetailMessage = habit.ShareWithFriends
-            ? "Shared with friends again."
-            : "Private now. Friends will stop seeing it on the next sync.";
-        ShowStatus(habit.ShareWithFriends
-            ? $"{habit.Name} is shared with accepted friends again."
-            : $"{habit.Name} is private and stays only on this device.");
+        DetailMessage = Localizer.Instance.T(habit.ShareWithFriends
+            ? "StatusSharedAgain"
+            : "StatusPrivateNow");
+        ShowStatus(Localizer.Instance.T(habit.ShareWithFriends
+            ? "StatusSharedHabit"
+            : "StatusPrivateHabit", habit.Name));
         if (LocalIdentity.HasIdentity)
         {
             _ = LocalIdentity.SyncAsync();
@@ -749,7 +771,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedHabit = null;
         RebuildHabits();
         Refresh();
-        ShowStatus($"Archived {habit.Name}. You can restore it any time.");
+        ShowStatus(Localizer.Instance.T("StatusArchived", habit.Name));
     }
 
     private void OnRestoreHabit(HabitItemViewModel item)
@@ -759,7 +781,7 @@ public sealed partial class MainViewModel : ObservableObject
         PersistHabits();
         RebuildHabits();
         Refresh();
-        ShowStatus($"{item.Habit.Name} is back in your list.");
+        ShowStatus(Localizer.Instance.T("StatusRestored", item.Habit.Name));
     }
 
     private void OnRequestDeleteHabit(HabitItemViewModel item) => RequestDelete(item.Habit);
@@ -811,7 +833,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsDeleteConfirmOpen = false;
         RebuildHabits();
         Refresh();
-        ShowStatus($"Deleted “{habit.Name}”.");
+        ShowStatus(Localizer.Instance.T("StatusDeleted", habit.Name));
     }
 
     [RelayCommand]
@@ -869,7 +891,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CloseShareCard() => IsShareCardOpen = false;
 
-    public void NotifyCopied() => ShareStatus = "Copied! Paste it wherever you like.";
+    public void NotifyCopied() => ShareStatus = Localizer.Instance.T("StatusCopied");
 
     private async void ShowStatus(string message)
     {

@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using HabitShare.Core.Localization;
+
 namespace HabitShare.Core;
 
 /// <summary>Habits shared by one accepted friend, kept read-only on this device.</summary>
@@ -165,7 +167,7 @@ public sealed class HabitSyncService
                     var signature = Convert.FromBase64String(envelope.Signature);
                     if (!LocalIdentityStore.VerifyIdentitySignature(contact.PublicKey, payloadBytes, signature))
                     {
-                        failures.Add($"{contact.DisplayName}: snapshot signature rejected.");
+                        failures.Add($"{contact.DisplayName}: {Localizer.Instance.T("SyncSignatureRejected")}");
                         continue;
                     }
 
@@ -177,7 +179,7 @@ public sealed class HabitSyncService
                         || payload.Habits.Count > MaximumSnapshotHabits
                         || payload.GeneratedAt > DateTimeOffset.UtcNow.AddMinutes(10))
                     {
-                        failures.Add($"{contact.DisplayName}: snapshot identity rejected.");
+                        failures.Add($"{contact.DisplayName}: {Localizer.Instance.T("SyncIdentityRejected")}");
                         continue;
                     }
 
@@ -204,7 +206,7 @@ public sealed class HabitSyncService
         }
         catch (Exception exception)
         {
-            failures.Add($"Relay: {exception.Message}");
+            failures.Add(Localizer.Instance.T("SyncRelayError", exception.Message));
         }
 
         SaveState(state);
@@ -354,19 +356,19 @@ public sealed class HabitSyncService
         var parts = new List<string>();
         if (published > 0)
         {
-            parts.Add($"shared with {published} of {contactCount} friend(s)");
+            parts.Add(Localizer.Instance.T("SyncShared", published, contactCount));
         }
 
         if (received > 0)
         {
-            parts.Add($"received {received} update(s)");
+            parts.Add(Localizer.Instance.T("SyncReceived", received));
         }
 
         if (parts.Count == 0)
         {
-            parts.Add(relayReached
-                ? "No new friend updates were available."
-                : "No relay answered. Check the connection and try again.");
+            parts.Add(Localizer.Instance.T(relayReached
+                ? "SyncNoUpdates"
+                : "SyncNoRelay"));
         }
 
         if (failures.Count > 0)

@@ -7,6 +7,8 @@ using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Crypto.Signers;
 using SHA256 = System.Security.Cryptography.SHA256;
 
+using HabitShare.Core.Localization;
+
 namespace HabitShare.Core;
 
 /// <summary>
@@ -58,7 +60,7 @@ public sealed class LocalIdentityStore
     {
         if (HasIdentity)
         {
-            throw new InvalidOperationException("A local identity already exists on this device.");
+            throw new InvalidOperationException(Localizer.Instance.T("IdentityExists"));
         }
 
         var mnemonic = new Mnemonic(Wordlist.English, WordCount.Twelve);
@@ -136,7 +138,7 @@ public sealed class LocalIdentityStore
         ValidatePassword(password);
         if (string.IsNullOrWhiteSpace(backupText) || backupText.Length > 16_384)
         {
-            throw new InvalidDataException("The backup is empty or too large.");
+            throw new InvalidDataException(Localizer.Instance.T("BackupEmptyOrLarge"));
         }
 
         byte[] backupBytes;
@@ -146,15 +148,15 @@ public sealed class LocalIdentityStore
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException("The backup is not valid base64 data.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("BackupNotBase64"), exception);
         }
 
         var backup = JsonSerializer.Deserialize<EncryptedBackup>(backupBytes, JsonOptions)
-            ?? throw new InvalidDataException("The backup data is empty.");
+            ?? throw new InvalidDataException(Localizer.Instance.T("BackupDataEmpty"));
         if (backup.Version != BackupVersion
             || backup.Iterations is < MinimumIterations or > MaximumIterations)
         {
-            throw new InvalidDataException("The backup version or encryption settings are not supported.");
+            throw new InvalidDataException(Localizer.Instance.T("BackupUnsupported"));
         }
 
         var salt = DecodeBase64(backup.Salt, SaltSize, "salt");
@@ -409,7 +411,7 @@ public sealed class LocalIdentityStore
     {
         if (string.IsNullOrWhiteSpace(recoveryPhrase))
         {
-            throw new InvalidDataException("Enter a 12- or 24-word BIP-39 recovery phrase.");
+            throw new InvalidDataException(Localizer.Instance.T("PhraseRequired"));
         }
 
         try
@@ -417,7 +419,7 @@ public sealed class LocalIdentityStore
             var mnemonic = new Mnemonic(recoveryPhrase.Trim(), Wordlist.English);
             if (mnemonic.Words.Length is not (12 or 24) || !mnemonic.IsValidChecksum)
             {
-                throw new InvalidDataException("The recovery phrase must contain 12 or 24 valid English BIP-39 words.");
+                throw new InvalidDataException(Localizer.Instance.T("PhraseWordCount"));
             }
 
             var seed = mnemonic.DeriveSeed();
@@ -444,7 +446,7 @@ public sealed class LocalIdentityStore
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException("The recovery phrase is not a valid English BIP-39 phrase.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("PhraseInvalid"), exception);
         }
     }
 
@@ -505,19 +507,19 @@ public sealed class LocalIdentityStore
     {
         if (!File.Exists(_filePath))
         {
-            throw new InvalidOperationException("No local identity exists yet.");
+            throw new InvalidOperationException(Localizer.Instance.T("IdentityMissing"));
         }
 
         try
         {
             var identity = JsonSerializer.Deserialize<IdentityDocument>(File.ReadAllText(_filePath), JsonOptions)
-                ?? throw new InvalidDataException("The local identity file is empty.");
+                ?? throw new InvalidDataException(Localizer.Instance.T("IdentityFileEmpty"));
             ValidateIdentity(identity);
             return identity;
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The local identity file is invalid.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("IdentityFileInvalid"), exception);
         }
     }
 
@@ -534,7 +536,7 @@ public sealed class LocalIdentityStore
     {
         if (identity.Version != IdentityVersion)
         {
-            throw new InvalidDataException("The local identity version is not supported.");
+            throw new InvalidDataException(Localizer.Instance.T("IdentityVersionUnsupported"));
         }
 
         _ = ValidateDisplayName(identity.DisplayName);
@@ -582,14 +584,14 @@ public sealed class LocalIdentityStore
             var bytes = Convert.FromBase64String(value);
             if (bytes.Length != KeySize)
             {
-                throw new InvalidDataException($"The local {label} has an invalid length.");
+                throw new InvalidDataException(Localizer.Instance.T("IdentityFieldInvalidLength", label));
             }
 
             return bytes;
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException($"The local {label} is malformed.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("IdentityFieldMalformed", label), exception);
         }
     }
 
@@ -600,14 +602,14 @@ public sealed class LocalIdentityStore
             var bytes = Convert.FromHexString(value);
             if (bytes.Length != KeySize)
             {
-                throw new InvalidDataException($"The local {label} has an invalid length.");
+                throw new InvalidDataException(Localizer.Instance.T("IdentityFieldInvalidLength", label));
             }
 
             return bytes;
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException($"The local {label} is malformed.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("IdentityFieldMalformed", label), exception);
         }
     }
 
@@ -628,13 +630,13 @@ public sealed class LocalIdentityStore
         }
         catch (FormatException exception)
         {
-            throw new InvalidDataException($"The backup {field} is invalid.", exception);
+            throw new InvalidDataException(Localizer.Instance.T("BackupFieldInvalid", field), exception);
         }
 
         if (decoded.Length < minimumLength
             || ((field is "salt" or "nonce" or "authentication tag") && decoded.Length != minimumLength))
         {
-            throw new InvalidDataException($"The backup {field} has an invalid length.");
+            throw new InvalidDataException(Localizer.Instance.T("BackupFieldInvalidLength", field));
         }
 
         return decoded;

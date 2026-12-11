@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.UI.Social;
 
@@ -15,10 +16,11 @@ public partial class QrScannerView : UserControl
             return;
         }
 
+        var localizer = Localizer.Instance;
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storage is null)
         {
-            viewModel.Status = "The file picker is not available on this device.";
+            viewModel.Status = localizer.T("FilePickerUnavailable");
             return;
         }
 
@@ -26,7 +28,7 @@ public partial class QrScannerView : UserControl
         {
             var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Choose a HabitShare QR image",
+                Title = localizer.T("ChooseQrImageTitle"),
                 AllowMultiple = false,
                 FileTypeFilter = [FilePickerFileTypes.ImageAll]
             });
@@ -41,7 +43,7 @@ public partial class QrScannerView : UserControl
         }
         catch (Exception exception)
         {
-            viewModel.Status = $"Could not read that image: {exception.Message}";
+            viewModel.Status = localizer.T("ImageReadFailed", exception.Message);
         }
     }
 }

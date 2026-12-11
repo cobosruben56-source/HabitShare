@@ -1,4 +1,5 @@
 using HabitShare.Core;
+using HabitShare.Core.Localization;
 
 namespace HabitShare.UI.ViewModels;
 
@@ -7,14 +8,15 @@ public sealed class MonthlySuccessItem
 {
     public MonthlySuccessItem(MonthlySuccess month, bool isCurrentMonth)
     {
-        Label = month.Label;
+        var localizer = Localizer.Instance;
+        Label = localizer.MonthLabel(month.MonthStart);
         Rate = month.Rate;
         RateLabel = month.HasData ? $"{month.Rate}%" : "—";
         Detail = !month.HasData
-            ? "No scheduled days this month"
+            ? localizer.T("MonthlyNoDays")
             : isCurrentMonth
-                ? $"{month.Done} of {month.Scheduled} scheduled days so far"
-                : $"{month.Done} of {month.Scheduled} scheduled days";
+                ? localizer.T("MonthlyDoneOfScheduledSoFar", month.Done, month.Scheduled)
+                : localizer.T("MonthlyDoneOfScheduled", month.Done, month.Scheduled);
         Accent = !month.HasData
             ? "#64748B"
             : month.Rate >= 80 ? "#34D399" : month.Rate >= 50 ? "#FBBF24" : "#F87171";

@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using HabitShare.Core.Localization;
 using HabitShare.UI.ViewModels;
 
 namespace HabitShare.UI.Views;
@@ -97,7 +98,7 @@ public partial class DesktopView : UserControl
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null)
         {
-            viewModel.ShareStatus = "Clipboard is not available on this device.";
+            viewModel.ShareStatus = Localizer.Instance.T("ClipboardUnavailable");
             return;
         }
 
@@ -108,7 +109,7 @@ public partial class DesktopView : UserControl
         }
         catch (Exception exception)
         {
-            viewModel.ShareStatus = $"Couldn't copy: {exception.Message}";
+            viewModel.ShareStatus = Localizer.Instance.T("CopyFailed", exception.Message);
         }
     }
 }
