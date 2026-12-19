@@ -108,10 +108,13 @@ public sealed class HabitSyncService
                 try
                 {
                     var content = Nip44V2.Encrypt(_identityStore, contact.NostrPublicKey, envelopeText);
+                    // Kind 31415 is parameterized replaceable. Key the replacement by
+                    // recipient so publishing to one friend does not overwrite the
+                    // event waiting for another friend (d = sender would collide).
                     var nostrEvent = NostrEventCodec.CreateSigned(
                         _identityStore,
                         SyncEventKind,
-                        [["p", contact.NostrPublicKey], ["d", _identity.NostrPublicKey]],
+                        [["p", contact.NostrPublicKey], ["d", contact.NostrPublicKey]],
                         content);
                     await _relays.PublishAsync(nostrEvent, cancellationToken).ConfigureAwait(false);
                     published++;
