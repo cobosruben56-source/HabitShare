@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="AndroidApp1/AndroidApp1.csproj" />
+  <Project Path="AndroidApp2/AndroidApp2.csproj" />
   <Project Path="ConsoleApp.csproj" />
   <Project Path="HabitShare.Android/HabitShare.Android.csproj" />
   <Project Path="HabitShare.Core/HabitShare.Core.csproj" />
