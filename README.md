@@ -11,10 +11,17 @@ HabitShare is an offline-first, mobile-focused habit tracker built with Avalonia
 All three builds are self-contained and free of any account server.
 
 - **Android:** download `HabitShare-2.5-android.apk`, open it on the device and allow install from unknown apps if prompted.
-- **Windows:** download `HabitShare-2.5-win-x64.exe` and run it. To open `habitshare://` links, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
+- **Windows:** download `HabitShare-2.5-win-x64.exe` and run it. HabitShare registers the `habitshare://` link handler automatically when it launches. To register it before the first launch, also download `Register-HabitShareProtocol.ps1`, place it beside the EXE and run it once.
 - **Linux:** download `HabitShare-2.5-linux-x64`, then run `chmod +x HabitShare-2.5-linux-x64 && ./HabitShare-2.5-linux-x64`.
 
 See the [v2.5 release](https://github.com/cobosruben56-source/HabitShare/releases/tag/v2.5) for SHA-256 hashes and release notes.
+
+### Sharing across versions
+
+- **v2.5 works with v2.0–v2.4 in both directions.** Signed invitation links, acceptance packages, encrypted habit snapshots, schedules, notes, check-ins, per-habit privacy tombstones and existing local data directories remain compatible.
+- **A v2.5 device can share with several friends at once, even if some of those friends still run older versions.** Each friend receives a separately keyed event, so updates do not overwrite one another on the relay.
+- **Update devices that share with multiple friends to v2.5.** Older v2.3 and v2.4 senders used one event key for every recipient, so when they synced with more than one friend the relay kept only the last snapshot. That sender-side overwrite cannot be repaired after the fact; single-friend sharing with those versions still works.
+- **Per-habit privacy was added in v2.1.** v2.5 can hide a habit from a v2.0 friend, but v2.0 cannot restore it after re-sharing; update that device to v2.5 if you need privacy toggles to round-trip.
 
 ## How the local-first design works
 
@@ -71,7 +78,7 @@ dotnet publish HabitShare.Desktop/HabitShare.Desktop.csproj -f net8.0-windows -c
 dotnet publish HabitShare.Desktop/HabitShare.Desktop.csproj -f net8.0 -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/linux-x64
 ```
 
-The APK is written under `HabitShare.Android/bin/Release/net8.0-android/`. Windows and Linux outputs are written to `publish/win-x64/` and `publish/linux-x64/`. On Windows, run `Register-HabitShareProtocol.ps1` once from the published folder to register the per-user `habitshare://` handler; no installer is included.
+The APK is written under `HabitShare.Android/bin/Release/net8.0-android/`. Windows and Linux outputs are written to `publish/win-x64/` and `publish/linux-x64/`. On Windows, `HabitShare-*-win-x64.exe` registers the per-user `habitshare://` handler itself on launch; `Register-HabitShareProtocol.ps1` can register it ahead of time from the published folder. No installer is required.
 
 ## Projects
 
